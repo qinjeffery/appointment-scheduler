@@ -116,8 +116,22 @@
                 <button type="button" id="delete-btn" style="display: none;">Delete Appointment</button>
             </form>
         </main>
+        </div>
+
+    <div id="auth-view" style="display: none;">
+        <header>
+            <h1>Sign in to sync appointments</h1>
+        </header>
+        <main class="auth-main">
+            <p id="auth-status">Sign in to sync your appointments across devices.</p>
+            <button id="login-btn">Sign in with Google</button>
+            <button id="logout-btn" style="display: none;">Sign Out</button>
+        </main>
     </div>
 
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

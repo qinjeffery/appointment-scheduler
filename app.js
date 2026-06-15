@@ -265,7 +265,7 @@ function renderDailyAppointments() {
         // Create the block (Now with the dynamic colorClass injected!)
         timelineHTML += `
             <div class="visual-block ${colorClass}" style="top: ${topPx}px; height: ${heightPx}px;" onclick="editAppointment(${appt.id})">
-                <strong>${appt.clientName}</strong>: ${appt.services.join(', ')} : ${appt.peopleCount} ${appt.peopleCount > 1 ? 'people' : 'person'}
+                <strong>${appt.clientName}</strong>: ${appt.services.join(', ')}  (${appt.peopleCount} ${appt.peopleCount > 1 ? 'people' : 'person'})
             </div>
         `;
     });

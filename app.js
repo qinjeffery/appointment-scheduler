@@ -137,6 +137,19 @@ function openDay(day) {
     renderDailyAppointments();
 }
 
+function openNewAppointmentForm(date, time) {
+    editingAppointmentId = null;
+    appointmentForm.reset();
+
+    document.getElementById('appt-date').value = date;
+    document.getElementById('appt-time').value = time;
+    formTitle.innerText = 'New Appointment';
+    deleteBtn.style.display = 'none';
+
+    dailyView.style.display = 'none';
+    formView.style.display = 'block';
+}
+
 // Start the app
 renderCalendar();
 
@@ -209,14 +222,14 @@ function renderDailyAppointments() {
         const displayHour = hour > 12 ? hour - 12 : hour;
         const amPm = hour >= 12 ? 'PM' : 'AM';
         
-        // Draw the top-of-the-hour label
-        timelineHTML += `<div class="time-label" style="top: ${topPosition}px">${displayHour}:00 ${amPm}</div>`;
+        const timeValue = `${String(hour).padStart(2, '0')}:00`;
+        timelineHTML += `<div class="time-label clickable" style="top: ${topPosition}px" onclick="openNewAppointmentForm('${currentSelectedDate}', '${timeValue}')">${displayHour}:00 ${amPm}</div>`;
         
         // Draw the 15, 30, and 45-minute labels
         if (hour < 19) {
-            timelineHTML += `<div class="time-label" style="top: ${topPosition + 45}px; color: #929292;">${displayHour}:15</div>`;
-            timelineHTML += `<div class="time-label" style="top: ${topPosition + 90}px; color: #929292;">${displayHour}:30</div>`;
-            timelineHTML += `<div class="time-label" style="top: ${topPosition + 135}px; color: #929292;">${displayHour}:45</div>`;
+            timelineHTML += `<div class="time-label clickable" style="top: ${topPosition + 45}px; color: #929292;" onclick="openNewAppointmentForm('${currentSelectedDate}', '${String(hour).padStart(2, '0')}:15')">${displayHour}:15</div>`;
+            timelineHTML += `<div class="time-label clickable" style="top: ${topPosition + 90}px; color: #929292;" onclick="openNewAppointmentForm('${currentSelectedDate}', '${String(hour).padStart(2, '0')}:30')">${displayHour}:30</div>`;
+            timelineHTML += `<div class="time-label clickable" style="top: ${topPosition + 135}px; color: #929292;" onclick="openNewAppointmentForm('${currentSelectedDate}', '${String(hour).padStart(2, '0')}:45')">${displayHour}:45</div>`;
         }
     }
 

@@ -38,6 +38,7 @@ dailyAddBtn.addEventListener('click', () => {
     // Switch screens
     dailyView.style.display = 'none';
     formView.style.display = 'block';
+    window.scrollTo(0, 0);
     document.getElementById('appt-date').value = currentSelectedDate;
 });
 
@@ -148,6 +149,7 @@ function openNewAppointmentForm(date, time) {
 
     dailyView.style.display = 'none';
     formView.style.display = 'block';
+    window.scrollTo(0, 0);
 }
 
 // Start the app
@@ -314,6 +316,7 @@ function editAppointment(id) {
     // Switch from the Daily View to the Form View
     dailyView.style.display = 'none';
     formView.style.display = 'block';
+    window.scrollTo(0, 0);
 }
 
 // 10. Delete Logic

@@ -205,7 +205,7 @@ function renderDailyAppointments() {
 
     // 1. Draw the time labels (9 AM to 7 PM)
     for (let hour = 9; hour <= 19; hour++) {
-        const topPosition = (hour - 9) * 120; // Now 120 pixels per hour!
+        const topPosition = (hour - 9) * 180; // Now 180 pixels per hour!
         const displayHour = hour > 12 ? hour - 12 : hour;
         const amPm = hour >= 12 ? 'PM' : 'AM';
         
@@ -214,9 +214,9 @@ function renderDailyAppointments() {
         
         // Draw the 15, 30, and 45-minute labels
         if (hour < 19) {
-            timelineHTML += `<div class="time-label" style="top: ${topPosition + 30}px; color: #929292;">${displayHour}:15</div>`;
-            timelineHTML += `<div class="time-label" style="top: ${topPosition + 60}px; color: #929292;">${displayHour}:30</div>`;
-            timelineHTML += `<div class="time-label" style="top: ${topPosition + 90}px; color: #929292;">${displayHour}:45</div>`;
+            timelineHTML += `<div class="time-label" style="top: ${topPosition + 45}px; color: #929292;">${displayHour}:15</div>`;
+            timelineHTML += `<div class="time-label" style="top: ${topPosition + 90}px; color: #929292;">${displayHour}:30</div>`;
+            timelineHTML += `<div class="time-label" style="top: ${topPosition + 135}px; color: #929292;">${displayHour}:45</div>`;
         }
     }
 
@@ -228,10 +228,10 @@ function renderDailyAppointments() {
         const hour = parseInt(hourStr);
         const min = parseInt(minStr);
 
-        // Calculate total minutes from 9 AM, then multiply by 2 for our new scale!
+        // Calculate total minutes from 9 AM, then multiply by 3 for our new scale!
         const minutesFrom9AM = ((hour - 9) * 60) + min;
-        const topPx = minutesFrom9AM * 2;
-        const heightPx = apptDuration * 2;
+        const topPx = minutesFrom9AM * 3;
+        const heightPx = apptDuration * 3;
 
         // --- UPDATED COLOR PRIORITY LOGIC ---
         let colorClass = ''; // Defaults to Haircut (Blue)
@@ -250,7 +250,8 @@ function renderDailyAppointments() {
         // Create the block (Now with the dynamic colorClass injected!)
         timelineHTML += `
             <div class="visual-block ${colorClass}" style="top: ${topPx}px; height: ${heightPx}px;" onclick="editAppointment(${appt.id})">
-                <strong>${appt.clientName}</strong>: ${appt.services.join(', ')}  (${appt.peopleCount} ${appt.peopleCount > 1 ? 'people' : 'person'})
+                <div class="visual-block-title"><strong>${appt.clientName}</strong></div>
+                <div class="visual-block-meta">${appt.services.join(', ')} · ${appt.peopleCount} ${appt.peopleCount > 1 ? 'people' : 'person'}</div>
             </div>
         `;
     });

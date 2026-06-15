@@ -90,21 +90,21 @@ function renderCalendar() {
 
     for (let day = 1; day <= daysInMonth; day++) {
     
-    // 1. Format dates and check if it's "Today"
-    const formattedDay = String(day).padStart(2, '0');
-    const formattedMonth = String(month + 1).padStart(2, '0');
-    const thisDateString = `${year}-${formattedMonth}-${formattedDay}`;
-
-    const today = new Date();
-    const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-    const isToday = (thisDateString === todayString);
-
-    // 2. Prepare dots
-    const daysAppts = appointments.filter(appt => appt.date === thisDateString);
-    let dotsHTML = '<div class="day-dots">';
-    const maxDots = Math.min(daysAppts.length, 12); 
-    for(let i = 0; i < maxDots; i++) {
-        dotsHTML += '<div class="dot"></div>';
+        // 1. Format dates and check if it's "Today"
+        const formattedDay = String(day).padStart(2, '0');
+        const formattedMonth = String(month + 1).padStart(2, '0');
+        const thisDateString = `${year}-${formattedMonth}-${formattedDay}`;
+    
+        const today = new Date();
+        const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        const isToday = (thisDateString === todayString);
+    
+        // 2. Prepare dots
+        const daysAppts = appointments.filter(appt => appt.date === thisDateString);
+        let dotsHTML = '<div class="day-dots">';
+        const maxDots = Math.min(daysAppts.length, 12); 
+        for(let i = 0; i < maxDots; i++) {
+            dotsHTML += '<div class="dot"></div>';
     }
     dotsHTML += '</div>';
 

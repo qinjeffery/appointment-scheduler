@@ -41,14 +41,6 @@ dailyAddBtn.addEventListener('click', () => {
     document.getElementById('appt-date').value = currentSelectedDate;
 });
 
-// Navigate from Daily View FORWARD to the Add Form
-dailyAddBtn.addEventListener('click', () => {
-    dailyView.style.display = 'none';
-    formView.style.display = 'block';
-    // Auto-fill the date they were looking at
-    document.getElementById('appt-date').value = currentSelectedDate;
-});
-
 // Navigate from the Form BACK to the Daily View
 backBtn.addEventListener('click', () => {
     formView.style.display = 'none';
@@ -201,16 +193,6 @@ appointmentForm.addEventListener('submit', function(event) {
     dailyView.style.display = 'block';
     renderDailyAppointments();
     renderCalendar();
-
-    // Add to our list and save it to the browser's local storage
-    appointments.push(newAppointment);
-    localStorage.setItem('momsAppointments', JSON.stringify(appointments));
-
-    // Clear the form and go back to the calendar
-    appointmentForm.reset();
-    formView.style.display = 'none';
-    calendarView.style.display = 'block';
-    renderDailyAppointments();
 });
 
 function renderDailyAppointments() {

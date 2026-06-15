@@ -19,7 +19,7 @@ header {
 }
 
 .calendar-container {
-    margin-top: 40px;
+    margin-top: 100px;
 }
 
 h1, h2 {
@@ -127,11 +127,12 @@ h3 {
 .timeline-container {
     position: relative;
     height: 1200px; /* 10 hours x 120 pixels per hour */
-    border-left: 50px solid transparent; 
+    border-left: 40px solid transparent; 
     margin-top: 20px;
     /* Draws a line every 30 pixels (which now equals 15 mins) */
-    background-image: repeating-linear-gradient(to bottom, transparent, transparent 29px, #dddddd 30px);
+    background-image: repeating-linear-gradient(to bottom, transparent, transparent 29px, #0000001e 30px);
     background-size: 100% 30px; 
+    
 }
 
 .time-label {
@@ -144,21 +145,24 @@ h3 {
 
 .visual-block {
     position: absolute;
-    left: 45px;
+    left: 50px;
     right: 10px;
     background-color: #e5f1ff;
     border-left: 5px solid;
     border-radius: 4px;
-    padding: 4px 8px;
+    padding: 0 15px;
+    display: flex;
+    align-items: center;
     font-size: 17px;
     overflow: hidden;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    box-shadow: 0 3px 3px rgba(0,0,0,0.1);
     cursor: pointer;
 }
 
 .visual-block strong {
     display: inline; 
     margin-right: 2px;
+    color: black;
 }
 
 /* 9. Duration Button Group */
@@ -271,15 +275,18 @@ h3 {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    margin-bottom: 30px;
 }
 
 .month-btn {
     color: #ffffff; /* iOS Blue */
     font-size: 24px;
-    padding: 5px 15px;
+    padding: 3px 15px 7px;
 }
 
+.month-name {
+    margin: 0;
+}
 /* 12. Calendar Day Dots */
 .day-dots {
     display: flex;

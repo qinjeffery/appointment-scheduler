@@ -70,9 +70,9 @@ function renderCalendar() {
     // Start building the HTML, now including the navigation arrows
     let calendarHTML = `
         <div class="month-navigation">
-            <button onclick="changeMonth(-1)" class="month-btn">&lt;</button>
-            <h3 style="font-size: 30px;">${monthNames[month]} ${year}</h3>
-            <button onclick="changeMonth(1)" class="month-btn">&gt;</button>
+            <button onclick="changeMonth(-1)" class="month-btn">←</button>
+            <h3 style="font-size: 30px;" class="month-name">${monthNames[month]} ${year}</h3>
+            <button onclick="changeMonth(1)" class="month-btn">→</button>
         </div>
     `;
     calendarHTML += `<div class="calendar-grid">`;
@@ -94,28 +94,28 @@ function renderCalendar() {
         const formattedDay = String(day).padStart(2, '0');
         const formattedMonth = String(month + 1).padStart(2, '0');
         const thisDateString = `${year}-${formattedMonth}-${formattedDay}`;
-    
+
         const today = new Date();
         const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
         const isToday = (thisDateString === todayString);
-    
+
         // 2. Prepare dots
         const daysAppts = appointments.filter(appt => appt.date === thisDateString);
         let dotsHTML = '<div class="day-dots">';
         const maxDots = Math.min(daysAppts.length, 12); 
         for(let i = 0; i < maxDots; i++) {
             dotsHTML += '<div class="dot"></div>';
-    }
-    dotsHTML += '</div>';
+        }
+        dotsHTML += '</div>';
 
-    // 3. Draw the day block
-    // We apply the 'today' class if it's a match, but ALWAYS include the onclick
-    calendarHTML += `
-        <div class="calendar-day ${isToday ? 'today' : ''}" onclick="openDay(${day})">
-            ${day}
-            ${dotsHTML}
-        </div>
-    `;
+        // 3. Draw the day block
+        // We apply the 'today' class if it's a match, but ALWAYS include the onclick
+        calendarHTML += `
+            <div class="calendar-day ${isToday ? 'today' : ''}" onclick="openDay(${day})">
+                ${day}
+                ${dotsHTML}
+            </div>
+        `;
 }
 
     calendarHTML += `</div>`; // Close the grid

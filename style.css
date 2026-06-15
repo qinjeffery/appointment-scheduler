@@ -143,6 +143,14 @@ h3 {
     transform: translateY(-50%); /* Centers the text on the line */
 }
 
+.time-label.clickable {
+    cursor: pointer;
+}
+
+.time-label.clickable:hover {
+    color: #007aff;
+}
+
 .visual-block {
     position: absolute;
     left: 50px;

@@ -125,8 +125,8 @@ function openDay(day) {
     // Save the date she tapped into our memory variable
     currentSelectedDate = `${year}-${month}-${formattedDay}`;
 
-    // Format the date to look nice for the header (e.g., "Mon, Oct 15")
-    const displayDate = new Date(currentSelectedDate + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    // Format the date to look nice for the header (e.g., "Tuesday, Oct 15")
+    const displayDate = new Date(currentSelectedDate + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
     dailyTitle.innerText = displayDate;
 
     // Switch the screens
@@ -366,7 +366,7 @@ function changeDailyViewDay(direction) {
     currentSelectedDate = `${year}-${month}-${day}`;
     
     // 5. Update the Header Title with the new date
-    const displayDate = currentDateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    const displayDate = currentDateObj.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
     dailyTitle.innerText = displayDate;
     
     // --- NEW ANIMATION LOGIC ---

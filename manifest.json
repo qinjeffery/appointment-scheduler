@@ -1,6 +1,6 @@
 {
   "name": "Appointments",
-  "short_name": "Scheduler",
+  "short_name": "Appointments",
   "display": "standalone",
   "background_color": "#f4f4f9",
   "theme_color": "#007aff",

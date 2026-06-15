@@ -30,6 +30,30 @@ let currentSelectedDate = ''; // This will help the app remember which day you t
 let appointments = [];
 let currentUser = null;
 
+function getLocalStorageKey(uid) {
+    return uid ? `momsAppointments_${uid}` : null;
+}
+
+function loadLocalCache(uid) {
+    const key = getLocalStorageKey(uid);
+    if (!key) {
+        return [];
+    }
+    try {
+        return JSON.parse(localStorage.getItem(key)) || [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function saveLocalCache(uid) {
+    const key = getLocalStorageKey(uid);
+    if (!key) {
+        return;
+    }
+    localStorage.setItem(key, JSON.stringify(appointments));
+}
+
 const firebaseConfig = {
     apiKey: "AIzaSyAOqV-9yxgRjHrtw7deh0BZ4JtE9jclWJQ",
     authDomain: "appointment-scheduler-df490.firebaseapp.com",
@@ -58,10 +82,10 @@ function showAppViews() {
 async function saveAppointmentsForUser() {
     if (!currentUser) return;
 
+    saveLocalCache(currentUser.uid);
+
     try {
-        await db.collection('users').doc(currentUser.uid).set({
-            appointments
-        });
+        await db.collection('users').doc(currentUser.uid).set({ appointments });
     } catch (error) {
         console.error('Unable to save appointments:', error);
         authStatus.innerText = 'Unable to save appointments. Check your network connection.';
@@ -71,16 +95,27 @@ async function saveAppointmentsForUser() {
 async function loadAppointmentsForUser(user) {
     try {
         const userDoc = await db.collection('users').doc(user.uid).get();
+        const localCache = loadLocalCache(user.uid);
+
         if (userDoc.exists) {
-            appointments = userDoc.data().appointments || [];
+            const remoteAppointments = userDoc.data().appointments || [];
+            if (remoteAppointments.length === 0 && localCache.length > 0) {
+                appointments = localCache;
+                await db.collection('users').doc(user.uid).set({ appointments });
+            } else {
+                appointments = remoteAppointments;
+                saveLocalCache(user.uid);
+            }
         } else {
-            appointments = [];
-            await db.collection('users').doc(user.uid).set({ appointments: [] });
+            appointments = localCache;
+            if (localCache.length > 0) {
+                await db.collection('users').doc(user.uid).set({ appointments });
+            }
         }
     } catch (error) {
         console.error('Unable to load appointments:', error);
         authStatus.innerText = 'Unable to load appointments. Check your network connection.';
-        appointments = [];
+        appointments = loadLocalCache(user.uid);
     }
 }
 
@@ -99,18 +134,27 @@ function updateAuthUI(user) {
         userDropdown.classList.add('hidden');
         showAppViews();
     } else {
-        authStatus.innerText = 'Sign in to sync appointments across devices.';
+        authStatus.innerText = appointments.length > 0
+            ? 'Signed out. Sign in to sync appointments.'
+            : 'Sign in to sync appointments across devices.';
         loginBtn.style.display = 'inline-block';
         logoutBtn.style.display = 'none';
         userIconBtn.style.display = 'none';
         userDropdown.classList.add('hidden');
-        showAuthView();
+
+        if (appointments.length > 0) {
+            showAppViews();
+            renderCalendar();
+        } else {
+            showAuthView();
+        }
     }
 }
 
 loginBtn.addEventListener('click', async () => {
     const provider = new firebase.auth.GoogleAuthProvider();
     try {
+        await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
         await auth.signInWithPopup(provider);
     } catch (error) {
         alert('Google sign-in failed: ' + error.message);

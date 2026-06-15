@@ -53,9 +53,24 @@
                 <label for="appt-time">Appointment Time</label>
                 <input type="time" id="appt-time" required>
 
+                <label>Services</label>
+                <div class="service-group">
+                    <input type="checkbox" id="srv-haircut" name="service" value="Haircut">
+                    <label for="srv-haircut">Haircut</label>
+
+                    <input type="checkbox" id="srv-color" name="service" value="Color">
+                    <label for="srv-color">Color</label>
+
+                    <input type="checkbox" id="srv-perm" name="service" value="Perm">
+                    <label for="srv-perm">Perm</label>
+
+                    <input type="checkbox" id="srv-shampoo" name="service" value="Shampoo">
+                    <label for="srv-shampoo">Shampoo</label>
+                </div>
+
                 <label>How Long?</label>
                 <div class="duration-group">
-                    <input type="radio" id="dur-15" name="duration" value="15">
+                    <input type="radio" id="dur-15" name="duration" value="15" checked>
                     <label for="dur-15">15 minutes</label>
 
                     <input type="radio" id="dur-30" name="duration" value="30">
@@ -72,21 +87,6 @@
 
                     <input type="radio" id="dur-120" name="duration" value="120">
                     <label for="dur-120">2 hours</label>
-                </div>
-
-                <label>Services</label>
-                <div class="service-group">
-                    <input type="checkbox" id="srv-haircut" name="service" value="Haircut">
-                    <label for="srv-haircut">Haircut</label>
-
-                    <input type="checkbox" id="srv-color" name="service" value="Color">
-                    <label for="srv-color">Color</label>
-
-                    <input type="checkbox" id="srv-perm" name="service" value="Perm">
-                    <label for="srv-perm">Perm</label>
-
-                    <input type="checkbox" id="srv-shampoo" name="service" value="Shampoo">
-                    <label for="srv-shampoo">Shampoo</label>
                 </div>
 
                 <label>How Many People?</label>

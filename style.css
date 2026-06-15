@@ -416,3 +416,15 @@ header {
     z-index: 100; /* Keeps the header layered on top of the scrolling timeline */
     background-color: white; /* Ensures the background is completely solid */
 }
+
+/* 19. Today's Date Highlight */
+.calendar-day.today {
+    background-color: #007aff; /* iOS Blue */
+    color: white; /* White text for contrast */
+    font-weight: bold;
+}
+
+/* Ensure the dots are still visible if today has appointments */
+.calendar-day.today .dot {
+    background-color: white;
+}

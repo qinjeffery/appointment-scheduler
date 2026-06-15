@@ -155,7 +155,7 @@ h3 {
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
-    gap: 4px;
+    gap: 2px;
     font-size: 17px;
     overflow: hidden;
     box-shadow: 0 3px 3px rgba(0,0,0,0.1);
@@ -165,12 +165,14 @@ h3 {
 .visual-block-title {
     width: 100%;
     font-weight: bold;
+    margin-bottom: 0px;
 }
 
 .visual-block-meta {
     width: 100%;
     font-size: 14px;
     color: #333;
+    margin-top: 0;
 }
 
 .visual-block strong {
@@ -384,7 +386,6 @@ h3 {
     align-items: center;
     padding: 15px 20px;
     
-    /* NEW: Floating properties */
     position: fixed;
     bottom: 0;
     left: 0;
@@ -393,6 +394,7 @@ h3 {
     border-top: 1px solid #ddd;
     z-index: 100; /* Keeps it layered on top of the timeline blocks */
     padding-bottom: calc(15px + env(safe-area-inset-bottom)); /* Prevents overlapping the iPhone home swipe bar */
+    gap: 10px;
 }
 
 #daily-list-container {
@@ -402,7 +404,7 @@ h3 {
 .day-nav-btn {
     font-size: 16px;
     font-weight: normal;
-    padding: 10px 10px;
+    padding: 10px 23px;
 }
 
 /* 16. Slide Animations */
@@ -448,3 +450,4 @@ header {
 .calendar-day.today .dot {
     background-color: white;
 }
+

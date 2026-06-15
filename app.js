@@ -1,0 +1,412 @@
+// 1. Grab the elements we need from the HTML
+const calendarView = document.getElementById('calendar-view');
+const formView = document.getElementById('form-view');
+const backBtn = document.getElementById('back-btn');
+const calendarContainer = document.getElementById('calendar-container');
+
+const dailyView = document.getElementById('daily-view');
+const dailyBackBtn = document.getElementById('daily-back-btn');
+const dailyAddBtn = document.getElementById('daily-add-btn');
+const dailyListContainer = document.getElementById('daily-list-container');
+const dailyTitle = document.getElementById('daily-title');
+
+const prevDayBtn = document.getElementById('prev-day-btn');
+const nextDayBtn = document.getElementById('next-day-btn');
+
+let editingAppointmentId = null; // Keeps track of which appointment we are editing
+const formTitle = document.getElementById('form-title');
+const deleteBtn = document.getElementById('delete-btn');
+
+let currentSelectedDate = ''; // This will help the app remember which day you tapped
+let appointments = JSON.parse(localStorage.getItem('momsAppointments')) || [];
+
+// Navigate from Daily View BACK to Calendar
+dailyBackBtn.addEventListener('click', () => {
+    dailyView.style.display = 'none';
+    calendarView.style.display = 'block';
+});
+
+// Navigate from Daily View FORWARD to the Add Form
+dailyAddBtn.addEventListener('click', () => {
+    editingAppointmentId = null; // Tell the app we are adding, not editing
+    appointmentForm.reset();     // Clear out any old data
+    
+    // Reset the UI for a new appointment
+    formTitle.innerText = "New Appointment";
+    deleteBtn.style.display = 'none'; // Hide the delete button
+
+    // Switch screens
+    dailyView.style.display = 'none';
+    formView.style.display = 'block';
+    document.getElementById('appt-date').value = currentSelectedDate;
+});
+
+// Navigate from Daily View FORWARD to the Add Form
+dailyAddBtn.addEventListener('click', () => {
+    dailyView.style.display = 'none';
+    formView.style.display = 'block';
+    // Auto-fill the date they were looking at
+    document.getElementById('appt-date').value = currentSelectedDate;
+});
+
+// Navigate from the Form BACK to the Daily View
+backBtn.addEventListener('click', () => {
+    formView.style.display = 'none';
+    dailyView.style.display = 'block';
+});
+
+// 4. Calendar Logic Setup
+const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+let currentDate = new Date(); // Grabs today's actual date
+
+function renderCalendar() {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+
+    // Figure out what day of the week the 1st lands on, and how many days are in the month
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    // Start building the HTML, now including the navigation arrows
+    let calendarHTML = `
+        <div class="month-navigation">
+            <button onclick="changeMonth(-1)" class="month-btn">&lt;</button>
+            <h3 style="font-size: 30px;">${monthNames[month]} ${year}</h3>
+            <button onclick="changeMonth(1)" class="month-btn">&gt;</button>
+        </div>
+    `;
+    calendarHTML += `<div class="calendar-grid">`;
+
+    // Add the headers for the days of the week (Sun, Mon, Tue...)
+    const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    daysOfWeek.forEach(day => {
+        calendarHTML += `<div class="day-name">${day}</div>`;
+    });
+
+    // Add invisible empty boxes for the days before the 1st of the month
+    for (let i = 0; i < firstDay; i++) {
+        calendarHTML += `<div class="calendar-day empty"></div>`;
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+        
+        // 1. Format the date string for the day we are currently drawing (e.g., "2026-06-15")
+        const formattedDay = String(day).padStart(2, '0');
+        const formattedMonth = String(month + 1).padStart(2, '0');
+        const thisDateString = `${year}-${formattedMonth}-${formattedDay}`;
+
+        // 2. Filter our saved appointments to find ones that match this exact date
+        const daysAppts = appointments.filter(appt => appt.date === thisDateString);
+
+        // 3. Create the HTML for the dots (capping it at 4 dots so the box doesn't overflow)
+        let dotsHTML = '<div class="day-dots">';
+        const maxDots = Math.min(daysAppts.length, 12); 
+        for(let i = 0; i < maxDots; i++) {
+            dotsHTML += '<div class="dot"></div>';
+        }
+        dotsHTML += '</div>';
+
+        // 4. Draw the day block, now including our dots!
+        calendarHTML += `
+            <div class="calendar-day" onclick="openDay(${day})">
+                ${day}
+                ${dotsHTML}
+            </div>
+        `;
+    }
+
+    calendarHTML += `</div>`; // Close the grid
+
+    // Inject all this generated HTML into the screen
+    calendarContainer.innerHTML = calendarHTML;
+}
+
+// 5. What happens when she taps a day
+function openDay(day) {
+    const year = currentDate.getFullYear();
+    const month = String(currentDate.getMonth() + 1).padStart(2, '0');
+    const formattedDay = String(day).padStart(2, '0');
+    
+    // Save the date she tapped into our memory variable
+    currentSelectedDate = `${year}-${month}-${formattedDay}`;
+
+    // Format the date to look nice for the header (e.g., "Mon, Oct 15")
+    const displayDate = new Date(currentSelectedDate + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    dailyTitle.innerText = displayDate;
+
+    // Switch the screens
+    calendarView.style.display = 'none';
+    dailyView.style.display = 'block';
+
+    // Draw the appointments for this specific day
+    renderDailyAppointments();
+}
+
+// Start the app
+renderCalendar();
+
+// 6. Saving Appointment Datalet calendarHTML = `<h3>${monthNames[month]} ${year}</h3>`;
+const appointmentForm = document.getElementById('appointment-form');
+
+appointmentForm.addEventListener('submit', function(event) {
+    // Stop the form from refreshing the page (which is the default web behavior)
+    event.preventDefault();
+
+    // --- DURATION VALIDATION CHECK ---
+    const selectedDuration = document.querySelector('input[name="duration"]:checked');
+    if (!selectedDuration) {
+        alert("Please select an appointment duration.");
+        return; // Stops the save process!
+    }
+    
+    // Gather the multi-select checkboxes (Haircut, Color, Shampoo)
+    const selectedServices = [];
+    const checkboxes = document.querySelectorAll('input[name="service"]:checked');
+    checkboxes.forEach(box => selectedServices.push(box.value));
+    
+    if (selectedServices.length === 0) {
+        alert("Please select the services.");
+        return; // This stops the rest of the save function from running!
+    }
+    
+    // Create the data package (keep the old ID if editing, or make a new one if adding)
+    const appointmentData = {
+        id: editingAppointmentId ? editingAppointmentId : Date.now(),
+        clientName: document.getElementById('client-name').value,
+        date: document.getElementById('appt-date').value,
+        time: document.getElementById('appt-time').value,
+        duration: parseInt(selectedDuration.value),
+        services: selectedServices,
+        peopleCount: document.querySelector('input[name="people"]:checked').value,
+        phone: document.getElementById('phone').value,
+        notes: document.getElementById('notes').value
+    };
+
+    if (editingAppointmentId) {
+        // If editing, find the old appointment and overwrite it
+        const index = appointments.findIndex(a => a.id === editingAppointmentId);
+        appointments[index] = appointmentData;
+    } else {
+        // If adding, push it as a brand new appointment
+        appointments.push(appointmentData);
+    }
+
+    // Save to storage and refresh the screen
+    localStorage.setItem('momsAppointments', JSON.stringify(appointments));
+    appointmentForm.reset();
+    formView.style.display = 'none';
+    dailyView.style.display = 'block';
+    renderDailyAppointments();
+    renderCalendar();
+
+    // Add to our list and save it to the browser's local storage
+    appointments.push(newAppointment);
+    localStorage.setItem('momsAppointments', JSON.stringify(appointments));
+
+    // Clear the form and go back to the calendar
+    appointmentForm.reset();
+    formView.style.display = 'none';
+    calendarView.style.display = 'block';
+    renderDailyAppointments();
+});
+
+function renderDailyAppointments() {
+    dailyListContainer.innerHTML = ''; 
+
+    const todaysAppointments = appointments.filter(appt => appt.date === currentSelectedDate);
+
+    // Create the timeline container
+    let timelineHTML = `<div class="timeline-container">`;
+
+    // 1. Draw the time labels (9 AM to 7 PM)
+    for (let hour = 9; hour <= 19; hour++) {
+        const topPosition = (hour - 9) * 120; // Now 120 pixels per hour!
+        const displayHour = hour > 12 ? hour - 12 : hour;
+        const amPm = hour >= 12 ? 'PM' : 'AM';
+        
+        // Draw the top-of-the-hour label
+        timelineHTML += `<div class="time-label" style="top: ${topPosition}px">${displayHour}:00 ${amPm}</div>`;
+        
+        // Draw the 15, 30, and 45-minute labels
+        if (hour < 19) {
+            timelineHTML += `<div class="time-label" style="top: ${topPosition + 30}px; color: #929292;">${displayHour}:15</div>`;
+            timelineHTML += `<div class="time-label" style="top: ${topPosition + 60}px; color: #929292;">${displayHour}:30</div>`;
+            timelineHTML += `<div class="time-label" style="top: ${topPosition + 90}px; color: #929292;">${displayHour}:45</div>`;
+        }
+    }
+
+    // 2. Draw the appointment blocks
+    todaysAppointments.forEach(appt => {
+        const apptDuration = appt.duration || 30; 
+
+        const [hourStr, minStr] = appt.time.split(':');
+        const hour = parseInt(hourStr);
+        const min = parseInt(minStr);
+
+        // Calculate total minutes from 9 AM, then multiply by 2 for our new scale!
+        const minutesFrom9AM = ((hour - 9) * 60) + min;
+        const topPx = minutesFrom9AM * 2;
+        const heightPx = apptDuration * 2;
+
+        // --- UPDATED COLOR PRIORITY LOGIC ---
+        let colorClass = ''; // Defaults to Haircut (Blue)
+
+        if (appt.services.includes('Color')) {
+            colorClass = 'block-color';      // 1st Priority: Pink
+        } else if (appt.services.includes('Perm')) {
+            colorClass = 'block-perm';       // 2nd Priority: Purple
+        } else if (appt.services.includes('Haircut')) {
+            colorClass = 'block-haircut';                 // 3rd Priority: Blue (Default)
+        } else if (appt.services.includes('Shampoo')) {
+            colorClass = 'block-shampoo';    // 4th Priority: Green
+        }
+        // ------------------------------------
+
+        // Create the block (Now with the dynamic colorClass injected!)
+        timelineHTML += `
+            <div class="visual-block ${colorClass}" style="top: ${topPx}px; height: ${heightPx}px;" onclick="editAppointment(${appt.id})">
+                <strong>${appt.clientName}</strong>: ${appt.services.join(', ')} : ${appt.peopleCount} ${appt.peopleCount > 1 ? 'people' : 'person'}
+            </div>
+        `;
+    });
+
+    timelineHTML += `</div>`; // Close timeline container
+    dailyListContainer.innerHTML = timelineHTML;
+}
+
+// 9. Edit an Existing Appointment
+function editAppointment(id) {
+    // Find the specific appointment in our filing cabinet
+    const appt = appointments.find(a => a.id === id);
+    if (!appt) return;
+
+    // Set our tracking variable so the app knows we are editing
+    editingAppointmentId = id;
+
+    // Fill the form text boxes with the saved data
+    document.getElementById('client-name').value = appt.clientName;
+    document.getElementById('appt-date').value = appt.date;
+    document.getElementById('appt-time').value = appt.time;
+    // Find the radio button that matches the saved duration and check it
+    const savedDuration = appt.duration || 30;
+    const durationRadio = document.querySelector(`input[name="duration"][value="${savedDuration}"]`);
+    if (durationRadio) {
+        durationRadio.checked = true;
+    }
+    // Find the radio button that matches the saved number of people and check it
+    const savedPeople = appt.peopleCount || "1";
+    const peopleRadio = document.querySelector(`input[name="people"][value="${savedPeople}"]`);
+    if (peopleRadio) {
+        peopleRadio.checked = true;
+    }
+    document.getElementById('phone').value = appt.phone || '';
+    document.getElementById('notes').value = appt.notes || '';
+
+    // Check the correct service boxes
+    const checkboxes = document.querySelectorAll('input[name="service"]');
+    checkboxes.forEach(box => {
+        box.checked = appt.services.includes(box.value);
+    });
+
+    // Change the form title and show the Delete button
+    formTitle.innerText = "Edit Appointment";
+    deleteBtn.style.display = 'block';
+
+    // Switch from the Daily View to the Form View
+    dailyView.style.display = 'none';
+    formView.style.display = 'block';
+}
+
+// 10. Delete Logic
+deleteBtn.addEventListener('click', () => {
+    // Ask for confirmation so she doesn't accidentally delete someone!
+    if (confirm("Are you sure you want to delete this appointment?")) {
+        // Filter out the appointment we are currently editing
+        appointments = appointments.filter(a => a.id !== editingAppointmentId);
+        
+        // Save the updated (smaller) list to storage
+        localStorage.setItem('momsAppointments', JSON.stringify(appointments));
+        
+        // Clear the form and go back to the daily timeline
+        appointmentForm.reset();
+        formView.style.display = 'none';
+        dailyView.style.display = 'block';
+        renderDailyAppointments();
+        renderCalendar();
+    }
+});
+
+// 11. Change the Month
+function changeMonth(direction) {
+    // 1. Add or subtract a month based on which arrow was clicked
+    currentDate.setMonth(currentDate.getMonth() + direction);
+    
+    // --- NEW ANIMATION LOGIC ---
+    // Grab the main calendar view container
+    const calendarContainer = document.getElementById('calendar-view');
+    
+    // Quickly remove old animation classes so we can replay them
+    calendarContainer.classList.remove('slide-in-right', 'slide-in-left');
+    
+    // Force the browser to register the removal before adding it back (Reflow)
+    void calendarContainer.offsetWidth; 
+    
+    // Apply the correct animation based on which arrow was tapped
+    if (direction === 1) {
+        calendarContainer.classList.add('slide-in-right'); // Next month slides in from the right
+    } else {
+        calendarContainer.classList.add('slide-in-left');  // Previous month slides in from the left
+    }
+    // ---------------------------
+
+    // 2. Redraw the calendar with the new month
+    renderCalendar();
+}
+
+// 12. Daily View Navigation (Previous / Next Day)
+function changeDailyViewDay(direction) {
+    // 1. Grab the current date she is looking at
+    const currentDateObj = new Date(currentSelectedDate + 'T00:00:00');
+    
+    // 2. Add or subtract a day (-1 for prev, 1 for next)
+    currentDateObj.setDate(currentDateObj.getDate() + direction);
+    
+    // 3. Format the new date back into our standard "YYYY-MM-DD" memory format
+    const year = currentDateObj.getFullYear();
+    const month = String(currentDateObj.getMonth() + 1).padStart(2, '0');
+    const day = String(currentDateObj.getDate()).padStart(2, '0');
+    
+    // 4. Save the new date into memory
+    currentSelectedDate = `${year}-${month}-${day}`;
+    
+    // 5. Update the Header Title with the new date
+    const displayDate = currentDateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    dailyTitle.innerText = displayDate;
+    
+    // --- NEW ANIMATION LOGIC ---
+    const listContainer = document.getElementById('daily-list-container');
+    
+    // Quickly remove old animation classes so we can replay them
+    listContainer.classList.remove('slide-in-right', 'slide-in-left');
+    
+    // This weird-looking line forces the browser to register the removal before adding it back
+    void listContainer.offsetWidth; 
+    
+    // Apply the correct animation based on which arrow was tapped
+    if (direction === 1) {
+        listContainer.classList.add('slide-in-right'); // Next day slides in from the right
+    } else {
+        listContainer.classList.add('slide-in-left');  // Previous day slides in from the left
+    }
+    // ---------------------------
+
+    // 6. Redraw the timeline to show the new day's appointments!
+    renderDailyAppointments();
+    
+    // --- NEW FIX: Force the screen to scroll back to the top (9:00 AM) ---
+    window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+// Listen for the button clicks
+prevDayBtn.addEventListener('click', () => changeDailyViewDay(-1));
+nextDayBtn.addEventListener('click', () => changeDailyViewDay(1));

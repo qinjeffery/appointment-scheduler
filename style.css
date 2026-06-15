@@ -1,0 +1,418 @@
+/* 1. General App Setup */
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f4f9;
+    color: #333;
+}
+
+/* 2. Headers (Top of the app) */
+header {
+    background-color: #ffffff;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #ddd;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.calendar-container {
+    margin-top: 40px;
+}
+
+h1, h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+/* 3. Buttons */
+button {
+    background-color: #000000; /* Apple iOS Blue */
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#delete-btn {
+    background-color: #ff3b30; /* Apple iOS Red */
+    margin-top: 15px;
+    width: 100%;
+}
+
+#save-btn {
+    width: 100%;
+    margin-top: 20px;
+    padding: 14px;
+}
+
+/* 4. Form Layout */
+main {
+    padding: 20px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+}
+
+label {
+    margin-top: 15px;
+    margin-bottom: 5px;
+    font-weight: bold;
+    font-size: 18px;
+    color: #555;
+}
+
+.optional-group {
+    display: flex;
+    flex-direction: column;
+    margin-top: 20px;
+    padding: 0 10px 10px;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    border: 2px solid #818181af;
+}
+
+input, textarea {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px; /* Prevents iPhone from zooming in automatically */
+}
+
+/* 6. Calendar Grid */
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr); /* 7 columns for 7 days */
+    gap: 5px;
+    margin-top: 15px;
+}
+
+.day-name {
+    text-align: center;
+    font-weight: bold;
+    font-size: 17px;
+    color: #787878eb;}
+
+.calendar-day {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 10px 5px;
+    text-align: center;
+    min-height: 40px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.calendar-day.empty {
+    background: transparent;
+    border: none;
+    cursor: default;
+}
+
+h3 {
+    text-align: center;
+    margin-bottom: 0;
+}
+
+/* 8. Visual Timeline Layout */
+.timeline-container {
+    position: relative;
+    height: 1200px; /* 10 hours x 120 pixels per hour */
+    border-left: 50px solid transparent; 
+    margin-top: 20px;
+    /* Draws a line every 30 pixels (which now equals 15 mins) */
+    background-image: repeating-linear-gradient(to bottom, transparent, transparent 29px, #dddddd 30px);
+    background-size: 100% 30px; 
+}
+
+.time-label {
+    position: absolute;
+    left: -45px;
+    font-size: 20px;
+    color: #000000;
+    transform: translateY(-50%); /* Centers the text on the line */
+}
+
+.visual-block {
+    position: absolute;
+    left: 45px;
+    right: 10px;
+    background-color: #e5f1ff;
+    border-left: 5px solid;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 17px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    cursor: pointer;
+}
+
+.visual-block strong {
+    display: inline; 
+    margin-right: 2px;
+}
+
+/* 9. Duration Button Group */
+.duration-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 5px;
+    margin-bottom: 10px;
+}
+
+/* Hide the default radio circle */
+.duration-group input[type="radio"] {
+    display: none; 
+}
+
+/* Style the label to look like a button */
+.duration-group label {
+    margin: 0;
+    padding: 10px 5px;
+    background-color: #e5f1ff; /* Light blue */
+    color: #007aff;            /* iOS Blue text */
+    border: 1px solid #007aff;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    flex: 1 1 30%; /* Forces them to fit 3 in a row */
+    text-align: center;
+}
+
+/* What happens when a button is tapped (checked) */
+.duration-group input[type="radio"]:checked + label {
+    background-color: #007aff;
+    color: white;
+}
+
+/* 10. Service Button Group */
+.service-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 5px;
+    margin-bottom: 15px;
+}
+
+/* Hide the default checkbox square */
+.service-group input[type="checkbox"] {
+    display: none; 
+}
+
+/* Style the label to look like a button */
+.service-group label {
+    margin: 0;
+    padding: 10px 5px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    flex: 1 1 30%; /* Forces them to fit 3 in a row */
+    text-align: center;
+}
+
+/* Haircut - iOS Blue */
+#srv-haircut + label {
+    color: #007aff;
+    border: 1px solid #007aff;
+    background-color: white;
+}
+#srv-haircut:checked + label {
+    background-color: #007aff;
+    color: white;
+}
+
+/* Color - iOS Pink */
+#srv-color + label {
+    color: #bb00ff;
+    border: 1px solid #bb00ff;
+    background-color: #fceeff;
+}
+#srv-color:checked + label {
+    background-color: #bb00ff;
+    color: #fceeff;
+}
+
+/* Shampoo - iOS Green */
+#srv-shampoo + label {
+    color: #2da900;
+    border: 1px solid #2da900;
+    background-color: #f8fff6;
+}
+#srv-shampoo:checked + label {
+    background-color: #2da900;
+    color: #f8fff6;
+}
+
+/* perm */
+#srv-perm + label {
+    color: #ff2a00;
+    border: 1px solid #ff2a00;
+    background-color: #fff5f3;
+}
+#srv-perm:checked + label {
+    background-color: #ff2a00;
+    color: #fff5f3;
+}
+
+/* 11. Month Navigation */
+.month-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.month-btn {
+    color: #ffffff; /* iOS Blue */
+    font-size: 24px;
+    padding: 5px 15px;
+}
+
+/* 12. Calendar Day Dots */
+.day-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 2vh;
+    flex-wrap: wrap; /* This tells the dots to wrap to the next line */
+    gap: 1.5px;
+    margin-top: 3px;
+    min-height: 6px; /* Changed to min-height so it can grow for a second row */
+}
+
+.dot {
+    width: 6px;
+    height: 6px;
+    background-color: #000000; /* iOS Blue */
+    border-radius: 50%;
+}
+
+/* 13. Visual Block Color Coding */
+/* The default .visual-block is already blue (Haircut). These classes override it. */
+
+.visual-block.block-color {
+    background-color: #fceeff;
+    border-left-color: #bb00ff; /* iOS Pink */
+}
+
+.visual-block.block-perm {
+    background-color: #fff5f3; /* Light purple background */
+    border-left-color: #ff2a00; /* iOS Purple stripe */
+}
+
+.visual-block.block-shampoo {
+    background-color: #f8fff6;
+    border-left-color: #2da900; /* iOS Green */
+}
+
+.visual-block.block-haircut {
+    background-color: #eef6ff;
+    border-left-color: #007aff; /* iOS Green */
+}
+
+/* 14. Number of People Button Group */
+.people-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 5px;
+    margin-bottom: 10px;
+}
+
+/* Hide the default radio circle */
+.people-group input[type="radio"] {
+    display: none; 
+}
+
+/* Style the label to look like a button */
+.people-group label {
+    margin: 0;
+    padding: 10px 5px;
+    background-color: #e5f1ff; 
+    color: #007aff;            
+    border: 1px solid #007aff;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    flex: 1 1 15%; /* Forces them to fit nicely in a single row */
+    text-align: center;
+}
+
+/* What happens when a button is tapped (checked) */
+.people-group input[type="radio"]:checked + label {
+    background-color: #007aff;
+    color: white;
+}
+
+/* 15. Daily View Navigation */
+.daily-navigation-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    
+    /* NEW: Floating properties */
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: #f4f4f9; /* Matches the main app background so it's solid */
+    border-top: 1px solid #ddd;
+    z-index: 100; /* Keeps it layered on top of the timeline blocks */
+    padding-bottom: calc(15px + env(safe-area-inset-bottom)); /* Prevents overlapping the iPhone home swipe bar */
+}
+
+#daily-list-container {
+    padding-bottom: 100px; /* Creates invisible space at the bottom for the floating footer */
+}
+
+.day-nav-btn {
+    font-size: 16px;
+    font-weight: normal;
+    padding: 10px 10px;
+}
+
+/* 16. Slide Animations */
+@keyframes slideInRight {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideInLeft {
+    from { transform: translateX(-100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+.slide-in-right {
+    animation: slideInRight 0.1s ease-out;
+}
+
+.slide-in-left {
+    animation: slideInLeft 0.1s ease-out;
+}
+
+.duration-group label, .service-group label, .people-group label {
+    transition: background-color 0.2s, color 0.2s;
+    font-size: 20px;
+}
+
+/* 18. Floating Top Headers */
+header {
+    position: sticky;
+    top: 0;
+    z-index: 100; /* Keeps the header layered on top of the scrolling timeline */
+    background-color: white; /* Ensures the background is completely solid */
+}

@@ -310,6 +310,72 @@ h3 {
 .month-name {
     margin: 0;
 }
+
+.user-menu {
+    position: relative;
+}
+
+.user-icon-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid #ddd;
+    background: #ffffff;
+    color: #333;
+    font-size: 22px;
+    cursor: pointer;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.user-dropdown {
+    position: absolute;
+    right: 0;
+    top: 54px;
+    width: 240px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 14px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
+    padding: 14px;
+    z-index: 200;
+}
+
+.user-dropdown.hidden {
+    display: none;
+}
+
+.user-info {
+    margin-bottom: 14px;
+}
+
+.user-info-name {
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 4px;
+}
+
+.user-info-email {
+    color: #666;
+    font-size: 14px;
+    word-break: break-all;
+}
+
+.user-dropdown-logout {
+    width: 100%;
+    background-color: #ff3b30;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 11px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.user-dropdown-logout:hover {
+    opacity: 0.95;
+}
 /* 12. Calendar Day Dots */
 .day-dots {
     display: flex;

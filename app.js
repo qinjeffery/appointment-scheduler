@@ -8,6 +8,10 @@ const authView = document.getElementById('auth-view');
 const loginBtn = document.getElementById('login-btn');
 const logoutBtn = document.getElementById('logout-btn');
 const authStatus = document.getElementById('auth-status');
+const userIconBtn = document.getElementById('user-icon-btn');
+const userDropdown = document.getElementById('user-dropdown');
+const userInfo = document.getElementById('user-info');
+const userLogoutBtn = document.getElementById('user-logout-btn');
 
 const dailyView = document.getElementById('daily-view');
 const dailyBackBtn = document.getElementById('daily-back-btn');
@@ -82,14 +86,24 @@ async function loadAppointmentsForUser(user) {
 
 function updateAuthUI(user) {
     if (user) {
-        authStatus.innerText = `Signed in as ${user.displayName || user.email}`;
+        const displayName = user.displayName || user.email || 'User';
+        const email = user.email || '';
+        authStatus.innerText = `Signed in as ${displayName}`;
         loginBtn.style.display = 'none';
-        logoutBtn.style.display = 'inline-block';
+        logoutBtn.style.display = 'none';
+        userInfo.innerHTML = `
+            <div class="user-info-name">${displayName}</div>
+            <div class="user-info-email">${email}</div>
+        `;
+        userIconBtn.style.display = 'inline-flex';
+        userDropdown.classList.add('hidden');
         showAppViews();
     } else {
         authStatus.innerText = 'Sign in to sync appointments across devices.';
         loginBtn.style.display = 'inline-block';
         logoutBtn.style.display = 'none';
+        userIconBtn.style.display = 'none';
+        userDropdown.classList.add('hidden');
         showAuthView();
     }
 }
@@ -123,6 +137,22 @@ auth.onAuthStateChanged(async (user) => {
         editingAppointmentId = null;
         currentSelectedDate = '';
         updateAuthUI(null);
+    }
+});
+
+userIconBtn.addEventListener('click', (event) => {
+    event.stopPropagation();
+    userDropdown.classList.toggle('hidden');
+});
+
+userLogoutBtn.addEventListener('click', async () => {
+    await auth.signOut();
+    userDropdown.classList.add('hidden');
+});
+
+document.addEventListener('click', (event) => {
+    if (!userDropdown.contains(event.target) && !userIconBtn.contains(event.target)) {
+        userDropdown.classList.add('hidden');
     }
 });
 

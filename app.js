@@ -155,7 +155,7 @@ loginBtn.addEventListener('click', async () => {
     const provider = new firebase.auth.GoogleAuthProvider();
     try {
         await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-        await auth.signInWithPopup(provider);
+        await auth.signInWithRedirect(provider);
     } catch (error) {
         alert('Google sign-in failed: ' + error.message);
     }

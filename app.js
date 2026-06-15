@@ -4,6 +4,11 @@ const formView = document.getElementById('form-view');
 const backBtn = document.getElementById('back-btn');
 const calendarContainer = document.getElementById('calendar-container');
 
+const authView = document.getElementById('auth-view');
+const loginBtn = document.getElementById('login-btn');
+const logoutBtn = document.getElementById('logout-btn');
+const authStatus = document.getElementById('auth-status');
+
 const dailyView = document.getElementById('daily-view');
 const dailyBackBtn = document.getElementById('daily-back-btn');
 const dailyAddBtn = document.getElementById('daily-add-btn');
@@ -18,7 +23,108 @@ const formTitle = document.getElementById('form-title');
 const deleteBtn = document.getElementById('delete-btn');
 
 let currentSelectedDate = ''; // This will help the app remember which day you tapped
-let appointments = JSON.parse(localStorage.getItem('momsAppointments')) || [];
+let appointments = [];
+let currentUser = null;
+
+const firebaseConfig = {
+    apiKey: "AIzaSyAOqV-9yxgRjHrtw7deh0BZ4JtE9jclWJQ",
+    authDomain: "appointment-scheduler-df490.firebaseapp.com",
+    projectId: "appointment-scheduler-df490",
+    appId: "1:38745978279:web:a4caa41074bb52e50a7282"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+function showAuthView() {
+    authView.style.display = 'block';
+    calendarView.style.display = 'none';
+    dailyView.style.display = 'none';
+    formView.style.display = 'none';
+}
+
+showAuthView();
+
+function showAppViews() {
+    authView.style.display = 'none';
+    calendarView.style.display = 'block';
+}
+
+async function saveAppointmentsForUser() {
+    if (!currentUser) return;
+
+    try {
+        await db.collection('users').doc(currentUser.uid).set({
+            appointments
+        });
+    } catch (error) {
+        console.error('Unable to save appointments:', error);
+        authStatus.innerText = 'Unable to save appointments. Check your network connection.';
+    }
+}
+
+async function loadAppointmentsForUser(user) {
+    try {
+        const userDoc = await db.collection('users').doc(user.uid).get();
+        if (userDoc.exists) {
+            appointments = userDoc.data().appointments || [];
+        } else {
+            appointments = [];
+            await db.collection('users').doc(user.uid).set({ appointments: [] });
+        }
+    } catch (error) {
+        console.error('Unable to load appointments:', error);
+        authStatus.innerText = 'Unable to load appointments. Check your network connection.';
+        appointments = [];
+    }
+}
+
+function updateAuthUI(user) {
+    if (user) {
+        authStatus.innerText = `Signed in as ${user.displayName || user.email}`;
+        loginBtn.style.display = 'none';
+        logoutBtn.style.display = 'inline-block';
+        showAppViews();
+    } else {
+        authStatus.innerText = 'Sign in to sync appointments across devices.';
+        loginBtn.style.display = 'inline-block';
+        logoutBtn.style.display = 'none';
+        showAuthView();
+    }
+}
+
+loginBtn.addEventListener('click', async () => {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    try {
+        await auth.signInWithPopup(provider);
+    } catch (error) {
+        alert('Google sign-in failed: ' + error.message);
+    }
+});
+
+logoutBtn.addEventListener('click', async () => {
+    await auth.signOut();
+});
+
+auth.onAuthStateChanged(async (user) => {
+    currentUser = user;
+
+    if (user) {
+        authStatus.innerText = 'Loading appointments...';
+        updateAuthUI(user);
+        await loadAppointmentsForUser(user);
+        renderCalendar();
+        if (currentSelectedDate) {
+            renderDailyAppointments();
+        }
+    } else {
+        appointments = [];
+        editingAppointmentId = null;
+        currentSelectedDate = '';
+        updateAuthUI(null);
+    }
+});
 
 // Navigate from Daily View BACK to Calendar
 dailyBackBtn.addEventListener('click', () => {
@@ -158,7 +264,7 @@ renderCalendar();
 // 6. Saving Appointment Datalet calendarHTML = `<h3>${monthNames[month]} ${year}</h3>`;
 const appointmentForm = document.getElementById('appointment-form');
 
-appointmentForm.addEventListener('submit', function(event) {
+appointmentForm.addEventListener('submit', async function(event) {
     // Stop the form from refreshing the page (which is the default web behavior)
     event.preventDefault();
 
@@ -201,8 +307,7 @@ appointmentForm.addEventListener('submit', function(event) {
         appointments.push(appointmentData);
     }
 
-    // Save to storage and refresh the screen
-    localStorage.setItem('momsAppointments', JSON.stringify(appointments));
+    await saveAppointmentsForUser();
     appointmentForm.reset();
     formView.style.display = 'none';
     dailyView.style.display = 'block';
@@ -320,14 +425,13 @@ function editAppointment(id) {
 }
 
 // 10. Delete Logic
-deleteBtn.addEventListener('click', () => {
+deleteBtn.addEventListener('click', async () => {
     // Ask for confirmation so she doesn't accidentally delete someone!
     if (confirm("Are you sure you want to delete this appointment?")) {
         // Filter out the appointment we are currently editing
         appointments = appointments.filter(a => a.id !== editingAppointmentId);
         
-        // Save the updated (smaller) list to storage
-        localStorage.setItem('momsAppointments', JSON.stringify(appointments));
+        await saveAppointmentsForUser();
         
         // Clear the form and go back to the daily timeline
         appointmentForm.reset();

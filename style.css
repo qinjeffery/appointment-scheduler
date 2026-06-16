@@ -594,12 +594,18 @@ h3 {
 }
 
 .day-nav-btn {
-    font-size: 16px;
+    font-size: 20px;
     font-weight: normal;
     padding: 10px 16px;
     min-width: 0;
     flex: 1 1 0;
     white-space: nowrap;
+    height: 60px;
+}
+
+#prev-day-btn,
+#next-day-btn {
+    font-size: 30px;
 }
 
 .daily-navigation-footer button {

@@ -15,16 +15,14 @@ const userLogoutBtn = document.getElementById('user-logout-btn');
 
 const dailyView = document.getElementById('daily-view');
 const dailyBackBtn = document.getElementById('daily-back-btn');
-const dailyAddBtn = document.getElementById('daily-add-btn');
 const dailyListContainer = document.getElementById('daily-list-container');
 const dailyTitle = document.getElementById('daily-title');
 
 const prevDayBtn = document.getElementById('prev-day-btn');
 const nextDayBtn = document.getElementById('next-day-btn');
 
-let editingAppointmentId = null; // Keeps track of which appointment we are editing
+// No edit mode: appointments are only created and deleted via popup.
 const formTitle = document.getElementById('form-title');
-const deleteBtn = document.getElementById('delete-btn');
 const detailsPopup = document.getElementById('details-popup');
 const detailsPopupCard = document.getElementById('details-popup-card');
 const detailsPopupContent = document.getElementById('details-popup-content');
@@ -89,7 +87,6 @@ function saveLocalCache(uid) {
     }
     localStorage.setItem(key, JSON.stringify(appointments));
 }
-
 const firebaseConfig = {
     apiKey: "AIzaSyAOqV-9yxgRjHrtw7deh0BZ4JtE9jclWJQ",
     authDomain: "appointment-scheduler-df490.firebaseapp.com",
@@ -121,7 +118,10 @@ async function saveAppointmentsForUser() {
     saveLocalCache(currentUser.uid);
 
     try {
-        await db.collection('users').doc(currentUser.uid).set({ appointments });
+        await db.collection('users').doc(currentUser.uid).set({
+            appointments,
+            lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
     } catch (error) {
         console.error('Unable to save appointments:', error);
         authStatus.innerText = 'Unable to save appointments. Check your network connection.';
@@ -135,17 +135,25 @@ async function loadAppointmentsForUser(user) {
 
         if (userDoc.exists) {
             const remoteAppointments = userDoc.data().appointments || [];
-            if (remoteAppointments.length === 0 && localCache.length > 0) {
-                appointments = localCache;
-                await db.collection('users').doc(user.uid).set({ appointments });
-            } else {
+            if (remoteAppointments.length > 0) {
                 appointments = remoteAppointments;
                 saveLocalCache(user.uid);
+            } else if (localCache.length > 0) {
+                appointments = localCache;
+                await db.collection('users').doc(user.uid).set({
+                    appointments: localCache,
+                    lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+            } else {
+                appointments = [];
             }
         } else {
             appointments = localCache;
             if (localCache.length > 0) {
-                await db.collection('users').doc(user.uid).set({ appointments });
+                await db.collection('users').doc(user.uid).set({
+                    appointments: localCache,
+                    lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
             }
         }
     } catch (error) {
@@ -186,6 +194,7 @@ function updateAuthUI(user) {
         }
     }
 }
+
 
 loginBtn.addEventListener('click', async () => {
     const provider = new firebase.auth.GoogleAuthProvider();
@@ -228,7 +237,6 @@ auth.onAuthStateChanged(async (user) => {
         }
     } else {
         appointments = [];
-        editingAppointmentId = null;
         currentSelectedDate = '';
         updateAuthUI(null);
     }
@@ -256,21 +264,7 @@ dailyBackBtn.addEventListener('click', () => {
     calendarView.style.display = 'block';
 });
 
-// Navigate from Daily View FORWARD to the Add Form
-dailyAddBtn.addEventListener('click', () => {
-    editingAppointmentId = null; // Tell the app we are adding, not editing
-    appointmentForm.reset();     // Clear out any old data
-    
-    // Reset the UI for a new appointment
-    formTitle.innerText = "New Appointment";
-    deleteBtn.style.display = 'none'; // Hide the delete button
-
-    // Switch screens
-    dailyView.style.display = 'none';
-    formView.style.display = 'block';
-    window.scrollTo(0, 0);
-    document.getElementById('appt-date').value = currentSelectedDate;
-});
+// The daily-add button was removed; adding appointments still possible via timeline clicks.
 
 // Navigate from the Form BACK to the Daily View
 backBtn.addEventListener('click', () => {
@@ -322,12 +316,16 @@ function renderCalendar() {
         const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
         const isToday = (thisDateString === todayString);
 
-        // 2. Prepare dots
+        // 2. Prepare dots (each appointment = half-dot)
         const daysAppts = appointments.filter(appt => appt.date === thisDateString);
-        const dotCount = Math.floor(daysAppts.length / 2);
+        const fullDots = Math.floor(daysAppts.length / 2); // two half-dots -> one full dot
+        const hasHalf = daysAppts.length % 2 === 1;       // leftover single half-dot
         let dotsHTML = '<div class="day-dots">';
-        for (let i = 0; i < dotCount; i++) {
+        for (let i = 0; i < fullDots; i++) {
             dotsHTML += '<div class="dot"></div>';
+        }
+        if (hasHalf) {
+            dotsHTML += '<div class="dot half"></div>';
         }
         dotsHTML += '</div>';
 
@@ -369,13 +367,11 @@ function openDay(day) {
 }
 
 function openNewAppointmentForm(date, time) {
-    editingAppointmentId = null;
     appointmentForm.reset();
 
     document.getElementById('appt-date').value = date;
     document.getElementById('appt-time').value = time;
     formTitle.innerText = 'New Appointment';
-    deleteBtn.style.display = 'none';
 
     dailyView.style.display = 'none';
     formView.style.display = 'block';
@@ -402,9 +398,9 @@ appointmentForm.addEventListener('submit', async function(event) {
         return; // This stops the rest of the save function from running!
     }
     
-    // Create the data package (keep the old ID if editing, or make a new one if adding)
+    // Create the data package (always create a new appointment)
     const appointmentData = {
-        id: editingAppointmentId ? editingAppointmentId : Date.now(),
+        id: Date.now(),
         clientName: document.getElementById('client-name').value,
         date: document.getElementById('appt-date').value,
         time: document.getElementById('appt-time').value,
@@ -415,14 +411,8 @@ appointmentForm.addEventListener('submit', async function(event) {
         notes: document.getElementById('notes').value
     };
 
-    if (editingAppointmentId) {
-        // If editing, find the old appointment and overwrite it
-        const index = appointments.findIndex(a => a.id === editingAppointmentId);
-        appointments[index] = appointmentData;
-    } else {
-        // If adding, push it as a brand new appointment
-        appointments.push(appointmentData);
-    }
+    // Always add new appointments (no edit mode)
+    appointments.push(appointmentData);
 
     await saveAppointmentsForUser();
     appointmentForm.reset();
@@ -488,7 +478,7 @@ function renderDailyAppointments() {
         timelineHTML += `
             <div class="visual-block ${colorClass}" style="top: ${topPx}px; height: ${heightPx}px;" onclick="viewAppointmentDetails(${appt.id})">
                 <div class="visual-block-title"><strong>${appt.clientName}</strong></div>
-                <div class="visual-block-meta">${appt.services.join(', ')} · ${appt.peopleCount} ${appt.peopleCount > 1 ? 'people' : 'person'}</div>
+                <div class="visual-block-meta">${appt.services.join(', ')}</div>
             </div>
         `;
     });
@@ -553,69 +543,22 @@ function viewAppointmentDetails(id) {
     detailsPopupCard.style.backgroundColor = getAppointmentBackgroundColor(colorClass);
     detailsPopupCard.style.border = '1px solid rgba(0,0,0,0.08)';
 
-    detailsEditBtn.onclick = () => {
+    // Replace Edit action with Delete action
+    detailsEditBtn.innerText = 'Delete';
+    detailsEditBtn.style.background = '#ff3b30';
+    detailsEditBtn.style.color = '#fff';
+    detailsEditBtn.onclick = async () => {
+        appointments = appointments.filter(a => a.id !== id);
+        await saveAppointmentsForUser();
         closeDetailsPopup();
-        editAppointment(id);
+        renderDailyAppointments();
+        renderCalendar();
     };
     detailsOkBtn.onclick = closeDetailsPopup;
     detailsPopup.classList.remove('hidden');
 }
 
-// 9. Edit an Existing Appointment
-function editAppointment(id) {
-    // Find the specific appointment in our filing cabinet
-    const appt = appointments.find(a => a.id === id);
-    if (!appt) return;
-
-    // Set our tracking variable so the app knows we are editing
-    editingAppointmentId = id;
-
-    // Fill the form text boxes with the saved data
-    document.getElementById('client-name').value = appt.clientName;
-    document.getElementById('appt-date').value = appt.date;
-    document.getElementById('appt-time').value = appt.time;
-    // Find the radio button that matches the saved number of people and check it
-    const savedPeople = appt.peopleCount || "1";
-    const peopleRadio = document.querySelector(`input[name="people"][value="${savedPeople}"]`);
-    if (peopleRadio) {
-        peopleRadio.checked = true;
-    }
-    document.getElementById('phone').value = appt.phone || '';
-    document.getElementById('notes').value = appt.notes || '';
-
-    // Check the correct service boxes
-    const checkboxes = document.querySelectorAll('input[name="service"]');
-    checkboxes.forEach(box => {
-        box.checked = appt.services.includes(box.value);
-    });
-
-    // Change the form title and show the Delete button
-    formTitle.innerText = "Edit Appointment";
-    deleteBtn.style.display = 'block';
-
-    // Switch from the Daily View to the Form View
-    dailyView.style.display = 'none';
-    formView.style.display = 'block';
-    window.scrollTo(0, 0);
-}
-
-// 10. Delete Logic
-deleteBtn.addEventListener('click', async () => {
-    // Ask for confirmation so she doesn't accidentally delete someone!
-    if (confirm("Are you sure you want to delete this appointment?")) {
-        // Filter out the appointment we are currently editing
-        appointments = appointments.filter(a => a.id !== editingAppointmentId);
-        
-        await saveAppointmentsForUser();
-        
-        // Clear the form and go back to the daily timeline
-        appointmentForm.reset();
-        formView.style.display = 'none';
-        dailyView.style.display = 'block';
-        renderDailyAppointments();
-        renderCalendar();
-    }
-});
+// Edit mode removed: appointments are viewed and deleted from the popup only.
 
 // 11. Change the Month
 function changeMonth(direction) {

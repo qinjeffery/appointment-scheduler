@@ -634,3 +634,29 @@ function changeDailyViewDay(direction) {
 // Listen for the button clicks
 prevDayBtn.addEventListener('click', () => changeDailyViewDay(-1));
 nextDayBtn.addEventListener('click', () => changeDailyViewDay(1));
+
+// Swipe left/right on the daily schedule to go to the next/previous day
+let dailySwipeStartX = 0;
+let dailySwipeStartY = 0;
+const dailySwipeThreshold = 50;
+const dailySwipeRestraint = 80;
+
+dailyView.addEventListener('touchstart', (event) => {
+    const touch = event.changedTouches[0];
+    dailySwipeStartX = touch.clientX;
+    dailySwipeStartY = touch.clientY;
+});
+
+dailyView.addEventListener('touchend', (event) => {
+    const touch = event.changedTouches[0];
+    const deltaX = touch.clientX - dailySwipeStartX;
+    const deltaY = touch.clientY - dailySwipeStartY;
+
+    if (Math.abs(deltaX) > dailySwipeThreshold && Math.abs(deltaY) < dailySwipeRestraint) {
+        if (deltaX > 0) {
+            changeDailyViewDay(-1);
+        } else {
+            changeDailyViewDay(1);
+        }
+    }
+});

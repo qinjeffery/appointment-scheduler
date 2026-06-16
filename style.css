@@ -590,11 +590,15 @@ h3 {
 }
 
 .slide-in-right {
-    animation: slideInRight 0.1s ease-out;
+    animation: slideInRight 0.15s ease-out;
 }
 
 .slide-in-left {
-    animation: slideInLeft 0.1s ease-out;
+    animation: slideInLeft 0.15s ease-out;
+}
+
+.daily-view-swipe-area {
+    touch-action: pan-y;
 }
 
 .duration-group label, .service-group label, .people-group label {

@@ -127,7 +127,8 @@ input, textarea {
     text-align: center;
     min-height: 52px;
     cursor: pointer;
-    font-size: 16px;
+    font-size: 18px;
+    font-weight: 700;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -400,7 +401,14 @@ h3 {
 .dot {
     width: 6px;
     height: 6px;
-    background-color: #000000; /* iOS Blue */
+    background-color: #8a8a8a; /* dark grey */
+    border-radius: 50%;
+}
+
+.dot.half {
+    background: linear-gradient(90deg, #8a8a8a 50%, transparent 50%);
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
 }
 
@@ -612,5 +620,9 @@ header {
 /* Ensure the dots are still visible if today has appointments */
 .calendar-day.today .dot {
     background-color: white;
+}
+
+.calendar-day.today .dot.half {
+    background: linear-gradient(90deg, white 50%, transparent 50%);
 }
 

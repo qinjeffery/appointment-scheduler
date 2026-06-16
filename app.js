@@ -25,10 +25,46 @@ const nextDayBtn = document.getElementById('next-day-btn');
 let editingAppointmentId = null; // Keeps track of which appointment we are editing
 const formTitle = document.getElementById('form-title');
 const deleteBtn = document.getElementById('delete-btn');
+const detailsPopup = document.getElementById('details-popup');
+const detailsPopupCard = document.getElementById('details-popup-card');
+const detailsPopupContent = document.getElementById('details-popup-content');
+const detailsEditBtn = document.getElementById('details-edit-btn');
+const detailsOkBtn = document.getElementById('details-ok-btn');
 
 let currentSelectedDate = ''; // This will help the app remember which day you tapped
 let appointments = [];
 let currentUser = null;
+
+function getAppointmentColorClass(appt) {
+    if (appt.services.includes('Color')) {
+        return 'block-color';
+    }
+    if (appt.services.includes('Perm')) {
+        return 'block-perm';
+    }
+    if (appt.services.includes('Styling')) {
+        return 'block-styling';
+    }
+    if (appt.services.includes('Shampoo')) {
+        return 'block-shampoo';
+    }
+    return 'block-haircut';
+}
+
+function getAppointmentBackgroundColor(colorClass) {
+    switch (colorClass) {
+        case 'block-color':
+            return '#fceeff';
+        case 'block-perm':
+            return '#fff5f3';
+        case 'block-styling':
+            return '#fff8f0';
+        case 'block-shampoo':
+            return '#f8fff6';
+        default:
+            return '#eef6ff';
+    }
+}
 
 function getLocalStorageKey(uid) {
     return uid ? `momsAppointments_${uid}` : null;
@@ -155,14 +191,28 @@ loginBtn.addEventListener('click', async () => {
     const provider = new firebase.auth.GoogleAuthProvider();
     try {
         await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-        await auth.signInWithRedirect(provider);
+        await auth.signInWithPopup(provider);
     } catch (error) {
-        alert('Google sign-in failed: ' + error.message);
+        // If a popup is blocked or unavailable, fall back to redirect mode.
+        if (error.code === 'auth/popup-blocked' || error.code === 'auth/cancelled-popup-request') {
+            try {
+                await auth.signInWithRedirect(provider);
+            } catch (redirectError) {
+                alert('Google sign-in failed: ' + redirectError.message);
+            }
+        } else {
+            alert('Google sign-in failed: ' + error.message);
+        }
     }
 });
 
 logoutBtn.addEventListener('click', async () => {
     await auth.signOut();
+});
+
+auth.getRedirectResult().catch(error => {
+    console.error('Redirect sign-in error:', error);
+    authStatus.innerText = 'Google sign-in failed: ' + error.message;
 });
 
 auth.onAuthStateChanged(async (user) => {
@@ -274,9 +324,9 @@ function renderCalendar() {
 
         // 2. Prepare dots
         const daysAppts = appointments.filter(appt => appt.date === thisDateString);
+        const dotCount = Math.floor(daysAppts.length / 2);
         let dotsHTML = '<div class="day-dots">';
-        const maxDots = Math.min(daysAppts.length, 12); 
-        for(let i = 0; i < maxDots; i++) {
+        for (let i = 0; i < dotCount; i++) {
             dotsHTML += '<div class="dot"></div>';
         }
         dotsHTML += '</div>';
@@ -342,13 +392,6 @@ appointmentForm.addEventListener('submit', async function(event) {
     // Stop the form from refreshing the page (which is the default web behavior)
     event.preventDefault();
 
-    // --- DURATION VALIDATION CHECK ---
-    const selectedDuration = document.querySelector('input[name="duration"]:checked');
-    if (!selectedDuration) {
-        alert("Please select an appointment duration.");
-        return; // Stops the save process!
-    }
-    
     // Gather the multi-select checkboxes (Haircut, Color, Shampoo)
     const selectedServices = [];
     const checkboxes = document.querySelectorAll('input[name="service"]:checked');
@@ -365,7 +408,7 @@ appointmentForm.addEventListener('submit', async function(event) {
         clientName: document.getElementById('client-name').value,
         date: document.getElementById('appt-date').value,
         time: document.getElementById('appt-time').value,
-        duration: parseInt(selectedDuration.value),
+        duration: 15,
         services: selectedServices,
         peopleCount: document.querySelector('input[name="people"]:checked').value,
         phone: document.getElementById('phone').value,
@@ -416,7 +459,7 @@ function renderDailyAppointments() {
 
     // 2. Draw the appointment blocks
     todaysAppointments.forEach(appt => {
-        const apptDuration = appt.duration || 30; 
+        const apptDuration = 15;
 
         const [hourStr, minStr] = appt.time.split(':');
         const hour = parseInt(hourStr);
@@ -428,22 +471,22 @@ function renderDailyAppointments() {
         const heightPx = apptDuration * 3;
 
         // --- UPDATED COLOR PRIORITY LOGIC ---
-        let colorClass = ''; // Defaults to Haircut (Blue)
+        let colorClass = 'block-haircut'; // Default to Haircut (Blue)
 
         if (appt.services.includes('Color')) {
-            colorClass = 'block-color';      // 1st Priority: Pink
+            colorClass = 'block-color';      // Highest priority: Pink
         } else if (appt.services.includes('Perm')) {
-            colorClass = 'block-perm';       // 2nd Priority: Purple
-        } else if (appt.services.includes('Haircut')) {
-            colorClass = 'block-haircut';                 // 3rd Priority: Blue (Default)
+            colorClass = 'block-perm';       // Next: Purple
+        } else if (appt.services.includes('Styling')) {
+            colorClass = 'block-styling';    // Next: Orange
         } else if (appt.services.includes('Shampoo')) {
-            colorClass = 'block-shampoo';    // 4th Priority: Green
+            colorClass = 'block-shampoo';    // Next: Green
         }
         // ------------------------------------
 
         // Create the block (Now with the dynamic colorClass injected!)
         timelineHTML += `
-            <div class="visual-block ${colorClass}" style="top: ${topPx}px; height: ${heightPx}px;" onclick="editAppointment(${appt.id})">
+            <div class="visual-block ${colorClass}" style="top: ${topPx}px; height: ${heightPx}px;" onclick="viewAppointmentDetails(${appt.id})">
                 <div class="visual-block-title"><strong>${appt.clientName}</strong></div>
                 <div class="visual-block-meta">${appt.services.join(', ')} · ${appt.peopleCount} ${appt.peopleCount > 1 ? 'people' : 'person'}</div>
             </div>
@@ -452,6 +495,70 @@ function renderDailyAppointments() {
 
     timelineHTML += `</div>`; // Close timeline container
     dailyListContainer.innerHTML = timelineHTML;
+}
+
+function closeDetailsPopup() {
+    detailsPopup.classList.add('hidden');
+}
+
+detailsPopup.addEventListener('click', (event) => {
+    if (event.target === detailsPopup) {
+        closeDetailsPopup();
+    }
+});
+
+function viewAppointmentDetails(id) {
+    const appt = appointments.find(a => a.id === id);
+    if (!appt) return;
+
+    detailsPopupContent.innerHTML = '';
+
+    const [year, month, day] = appt.date.split('-');
+    const dateObject = new Date(Number(year), Number(month) - 1, Number(day));
+    const dateLabel = dateObject.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+    }).replace(/,/g, '');
+
+    const [hourString, minuteString] = appt.time.split(':');
+    let hour = parseInt(hourString, 10);
+    const minute = parseInt(minuteString, 10);
+    const period = hour >= 12 ? 'pm' : 'am';
+    hour = hour % 12 === 0 ? 12 : hour % 12;
+    const formattedTime = `${hour}${minute === 0 ? '' : `:${String(minute).padStart(2, '0')}`}${period}`;
+    const dateTimeLine = `${dateLabel} • ${formattedTime}`;
+    const peopleLine = `${appt.peopleCount} ${appt.peopleCount > 1 ? 'people' : 'person'}`;
+
+    detailsPopupContent.innerHTML += `
+        <div class="details-popup-line details-popup-title">${appt.clientName}</div>
+        <div class="details-popup-line details-popup-subline">${dateTimeLine}</div>
+        <div class="details-popup-line details-popup-line--muted">${appt.services.join(', ')}</div>
+        <div class="details-popup-line details-popup-line--muted">${peopleLine}</div>
+    `;
+
+    if (appt.phone) {
+        detailsPopupContent.innerHTML += `
+            <div class="details-popup-line details-popup-line--muted">${appt.phone}</div>
+        `;
+    }
+
+    if (appt.notes) {
+        detailsPopupContent.innerHTML += `
+            <div class="details-popup-line details-popup-line--muted">${appt.notes}</div>
+        `;
+    }
+
+    const colorClass = getAppointmentColorClass(appt);
+    detailsPopupCard.style.backgroundColor = getAppointmentBackgroundColor(colorClass);
+    detailsPopupCard.style.border = '1px solid rgba(0,0,0,0.08)';
+
+    detailsEditBtn.onclick = () => {
+        closeDetailsPopup();
+        editAppointment(id);
+    };
+    detailsOkBtn.onclick = closeDetailsPopup;
+    detailsPopup.classList.remove('hidden');
 }
 
 // 9. Edit an Existing Appointment
@@ -467,12 +574,6 @@ function editAppointment(id) {
     document.getElementById('client-name').value = appt.clientName;
     document.getElementById('appt-date').value = appt.date;
     document.getElementById('appt-time').value = appt.time;
-    // Find the radio button that matches the saved duration and check it
-    const savedDuration = appt.duration || 30;
-    const durationRadio = document.querySelector(`input[name="duration"][value="${savedDuration}"]`);
-    if (durationRadio) {
-        durationRadio.checked = true;
-    }
     // Find the radio button that matches the saved number of people and check it
     const savedPeople = appt.peopleCount || "1";
     const peopleRadio = document.querySelector(`input[name="people"][value="${savedPeople}"]`);

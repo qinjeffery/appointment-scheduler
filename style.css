@@ -167,6 +167,14 @@ h3 {
     transform: translateY(-50%); /* Centers the text on the line */
 }
 
+.top-hour-label {
+    font-weight: 700;
+}
+
+.interval-label {
+    color: #7a7a7a;
+}
+
 .time-label.clickable {
     cursor: pointer;
 }
@@ -177,7 +185,7 @@ h3 {
 
 .visual-block {
     position: absolute;
-    left: 50px;
+    left: 20px;
     right: 10px;
     background-color: #e5f1ff;
     border-left: 5px solid;
@@ -192,6 +200,24 @@ h3 {
     overflow: hidden;
     box-shadow: 0 3px 3px rgba(0,0,0,0.1);
     cursor: pointer;
+    z-index: 2;
+}
+
+.timeline-slot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 45px;
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    z-index: 1;
+}
+
+.timeline-slot:hover {
+    background: rgba(0, 122, 255, 0.07);
 }
 
 .visual-block-title {

@@ -430,20 +430,27 @@ function renderDailyAppointments() {
     // Create the timeline container
     let timelineHTML = `<div class="timeline-container">`;
 
-    // 1. Draw the time labels (9 AM to 7 PM)
-    for (let hour = 9; hour <= 19; hour++) {
-        const topPosition = (hour - 9) * 180; // Now 180 pixels per hour!
+    // 1. Draw the time labels and clickable slots between each 15-minute line
+    const slotCount = 40; // 9:00 through 18:45 inclusive
+    for (let slotIndex = 0; slotIndex <= slotCount; slotIndex++) {
+        const minutesFrom9AM = slotIndex * 15;
+        const topPosition = minutesFrom9AM * 3;
+        const hour = 9 + Math.floor(minutesFrom9AM / 60);
+        const minute = minutesFrom9AM % 60;
         const displayHour = hour > 12 ? hour - 12 : hour;
+        const displayMinute = minute === 0 ? '00' : String(minute).padStart(2, '0');
         const amPm = hour >= 12 ? 'PM' : 'AM';
-        
-        const timeValue = `${String(hour).padStart(2, '0')}:00`;
-        timelineHTML += `<div class="time-label clickable" style="top: ${topPosition}px" onclick="openNewAppointmentForm('${currentSelectedDate}', '${timeValue}')">${displayHour}:00 ${amPm}</div>`;
-        
-        // Draw the 15, 30, and 45-minute labels
-        if (hour < 19) {
-            timelineHTML += `<div class="time-label clickable" style="top: ${topPosition + 45}px; color: #929292;" onclick="openNewAppointmentForm('${currentSelectedDate}', '${String(hour).padStart(2, '0')}:15')">${displayHour}:15</div>`;
-            timelineHTML += `<div class="time-label clickable" style="top: ${topPosition + 90}px; color: #929292;" onclick="openNewAppointmentForm('${currentSelectedDate}', '${String(hour).padStart(2, '0')}:30')">${displayHour}:30</div>`;
-            timelineHTML += `<div class="time-label clickable" style="top: ${topPosition + 135}px; color: #929292;" onclick="openNewAppointmentForm('${currentSelectedDate}', '${String(hour).padStart(2, '0')}:45')">${displayHour}:45</div>`;
+        const timeLabel = minute === 0 ? `${displayHour}${amPm}` : `${displayHour}:${displayMinute}`;
+        const ariaTimeLabel = minute === 0 ? `${displayHour} ${amPm}` : `${displayHour}:${displayMinute} ${amPm}`;
+
+        const labelClass = minute === 0 ? 'time-label top-hour-label' : 'time-label interval-label';
+        timelineHTML += `<div class="${labelClass}" style="top: ${topPosition}px">${timeLabel}</div>`;
+
+        if (slotIndex < slotCount) {
+            const slotHour = hour;
+            const slotMinute = minute;
+            const slotTimeValue = `${String(slotHour).padStart(2, '0')}:${String(slotMinute).padStart(2, '0')}`;
+            timelineHTML += `<button type="button" class="timeline-slot" style="top: ${topPosition}px" onclick="openNewAppointmentForm('${currentSelectedDate}', '${slotTimeValue}')" aria-label="Schedule appointment at ${ariaTimeLabel}"></button>`;
         }
     }
 

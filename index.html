@@ -57,11 +57,16 @@
                 <label for="client-name">Name</label>
                 <input type="text" id="client-name" required>
 
-                <label for="appt-date">Date</label>
-                <input type="date" id="appt-date" required>
-
-                <label for="appt-time">Appointment Time</label>
-                <input type="time" id="appt-time" required>
+                <div class="datetime-row">
+                    <div class="datetime-field">
+                        <label for="appt-date">Date</label>
+                        <input type="date" id="appt-date" required>
+                    </div>
+                    <div class="datetime-field">
+                        <label for="appt-time">Time</label>
+                        <input type="time" id="appt-time" required>
+                    </div>
+                </div>
 
                 <label>Services</label>
                 <div class="service-group">
@@ -76,27 +81,9 @@
 
                     <input type="checkbox" id="srv-shampoo" name="service" value="Shampoo">
                     <label for="srv-shampoo">Shampoo</label>
-                </div>
 
-                <label>How Long?</label>
-                <div class="duration-group">
-                    <input type="radio" id="dur-15" name="duration" value="15" checked>
-                    <label for="dur-15">15 minutes</label>
-
-                    <input type="radio" id="dur-30" name="duration" value="30">
-                    <label for="dur-30">30 minutes</label>
-
-                    <input type="radio" id="dur-45" name="duration" value="45">
-                    <label for="dur-45">45 minutes</label>
-
-                    <input type="radio" id="dur-60" name="duration" value="60">
-                    <label for="dur-60">1 hour</label>
-
-                    <input type="radio" id="dur-90" name="duration" value="90">
-                    <label for="dur-90">1.5 hours</label>
-
-                    <input type="radio" id="dur-120" name="duration" value="120">
-                    <label for="dur-120">2 hours</label>
+                    <input type="checkbox" id="srv-styling" name="service" value="Styling">
+                    <label for="srv-styling">Styling</label>
                 </div>
 
                 <label>How Many People?</label>
@@ -127,6 +114,16 @@
             </form>
         </main>
         </div>
+
+    <div id="details-popup" class="details-popup hidden">
+        <div id="details-popup-card" class="details-popup-card">
+            <div id="details-popup-content" class="details-popup-content"></div>
+            <div class="details-popup-actions">
+                <button id="details-edit-btn" class="popup-btn edit-btn">Change</button>
+                <button id="details-ok-btn" class="popup-btn ok-btn">Okay</button>
+            </div>
+        </div>
+    </div>
 
     <div id="auth-view" style="display: none;">
         <header>

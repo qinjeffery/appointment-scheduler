@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -16,34 +16,36 @@
     <div id="calendar-view">
         <header>
             <h1>Linda He's Appointments</h1>
-            <div class="user-menu">
-                <button id="user-icon-btn" class="user-icon-btn" style="display: none;">👤</button>
-                <div id="user-dropdown" class="user-dropdown hidden">
-                    <div id="user-info">
-                        <div class="user-info-name">Not signed in</div>
-                        <div class="user-info-email"></div>
-                    </div>
-                    <button id="user-logout-btn" class="user-dropdown-logout">Sign out</button>
+            <div class="header-actions">
+                <button id="settings-btn" class="settings-gear-btn" aria-label="Open settings menu">⚙️</button>
+                <div id="settings-menu" class="settings-menu hidden">
+                    <button id="import-menu-btn" class="settings-menu-item">Import</button>
+                    <button id="export-menu-btn" class="settings-menu-item">Export</button>
+                    <button id="delete-all-btn" class="settings-menu-item delete-all-btn">Delete all appointments</button>
                 </div>
+                <input type="file" id="import-file-input" accept=".json" style="display: none;">
             </div>
         </header>
         
-        <main id="calendar-container" class = "calendar-container">
+        <main id="calendar-container" class="calendar-container">
             <p>Calendar loading...</p>
         </main>
     </div>
 
     <div id="daily-view" style="display: none;">
-        <header>
-            <h2 id="daily-title" style="font-weight: bold; font-size: 25px;" margin="0">Date</h2>
-        </header>
-        <main id="daily-list-container"></main>
-        <footer class="daily-navigation-footer">
-            <button id="prev-day-btn" class="day-nav-btn" style="padding: 10px 30px;">←</button>
-            <button id="daily-back-btn" class="day-nav-btn" style="background-color: #007aff;">Calendar</button>
-            <button id="next-day-btn" class="day-nav-btn" style="padding: 10px 30px;">→</button>
-        </footer>
+        <div id="daily-view-content">
+            <header>
+                <h2 id="daily-title" style="font-weight: bold; font-size: 25px;" margin="0">Date</h2>
+            </header>
+            <main id="daily-list-container"></main>
+        </div>
     </div>
+
+    <footer id="daily-navigation-footer" class="daily-navigation-footer" style="display: none;">
+        <button id="prev-day-btn" class="day-nav-btn" style="padding: 10px 30px;">←</button>
+        <button id="daily-back-btn" class="day-nav-btn" style="background-color: #007aff;">Calendar</button>
+        <button id="next-day-btn" class="day-nav-btn" style="padding: 10px 30px;">→</button>
+    </footer>
 
     <div id="form-view" style="display: none;">
         <header>
@@ -124,20 +126,6 @@
         </div>
     </div>
 
-    <div id="auth-view" style="display: none;">
-        <header>
-            <h1>Sign in to sync appointments</h1>
-        </header>
-        <main class="auth-main">
-            <p id="auth-status">Sign in to sync your appointments across devices.</p>
-            <button id="login-btn">Sign in with Google</button>
-            <button id="logout-btn" style="display: none;">Sign Out</button>
-        </main>
-    </div>
-
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

@@ -4,19 +4,19 @@ const formView = document.getElementById('form-view');
 const backBtn = document.getElementById('back-btn');
 const calendarContainer = document.getElementById('calendar-container');
 
-const authView = document.getElementById('auth-view');
-const loginBtn = document.getElementById('login-btn');
-const logoutBtn = document.getElementById('logout-btn');
-const authStatus = document.getElementById('auth-status');
-const userIconBtn = document.getElementById('user-icon-btn');
-const userDropdown = document.getElementById('user-dropdown');
-const userInfo = document.getElementById('user-info');
-const userLogoutBtn = document.getElementById('user-logout-btn');
-
 const dailyView = document.getElementById('daily-view');
+const dailyViewContent = document.getElementById('daily-view-content');
+const dailyNavigationFooter = document.getElementById('daily-navigation-footer');
 const dailyBackBtn = document.getElementById('daily-back-btn');
 const dailyListContainer = document.getElementById('daily-list-container');
 const dailyTitle = document.getElementById('daily-title');
+
+const importMenuBtn = document.getElementById('import-menu-btn');
+const exportMenuBtn = document.getElementById('export-menu-btn');
+const deleteAllBtn = document.getElementById('delete-all-btn');
+const settingsBtn = document.getElementById('settings-btn');
+const settingsMenu = document.getElementById('settings-menu');
+const importFileInput = document.getElementById('import-file-input');
 
 const prevDayBtn = document.getElementById('prev-day-btn');
 const nextDayBtn = document.getElementById('next-day-btn');
@@ -31,7 +31,6 @@ const detailsOkBtn = document.getElementById('details-ok-btn');
 
 let currentSelectedDate = ''; // This will help the app remember which day you tapped
 let appointments = [];
-let currentUser = null;
 
 function getAppointmentColorClass(appt) {
     if (appt.services.includes('Color')) {
@@ -64,197 +63,134 @@ function getAppointmentBackgroundColor(colorClass) {
     }
 }
 
-function getLocalStorageKey(uid) {
-    return uid ? `momsAppointments_${uid}` : null;
+function getLocalStorageKey() {
+    return 'appointments_data_v1';
 }
 
-function loadLocalCache(uid) {
-    const key = getLocalStorageKey(uid);
-    if (!key) {
-        return [];
-    }
+function loadLocalCache() {
     try {
-        return JSON.parse(localStorage.getItem(key)) || [];
+        return JSON.parse(localStorage.getItem(getLocalStorageKey())) || [];
     } catch (error) {
         return [];
     }
 }
 
-function saveLocalCache(uid) {
-    const key = getLocalStorageKey(uid);
-    if (!key) {
-        return;
+function saveLocalCache() {
+    try {
+        localStorage.setItem(getLocalStorageKey(), JSON.stringify(appointments));
+    } catch (error) {
+        console.error('Unable to save appointments to localStorage:', error);
     }
-    localStorage.setItem(key, JSON.stringify(appointments));
 }
-const firebaseConfig = {
-    apiKey: "AIzaSyAOqV-9yxgRjHrtw7deh0BZ4JtE9jclWJQ",
-    authDomain: "appointment-scheduler-df490.firebaseapp.com",
-    projectId: "appointment-scheduler-df490",
-    appId: "1:38745978279:web:a4caa41074bb52e50a7282"
-};
 
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
+function importAppointmentsFromJson(json) {
+    if (!Array.isArray(json)) {
+        throw new Error('Import file must contain an array of appointments.');
+    }
 
-function showAuthView() {
-    authView.style.display = 'block';
-    calendarView.style.display = 'none';
+    const sanitized = json.map(item => ({
+        id: item.id || Date.now() + Math.floor(Math.random() * 1000),
+        clientName: item.clientName || '',
+        date: item.date || '',
+        time: item.time || '',
+        duration: item.duration || 15,
+        services: Array.isArray(item.services) ? item.services : [],
+        peopleCount: item.peopleCount || '1',
+        phone: item.phone || '',
+        notes: item.notes || ''
+    }));
+
+    return sanitized.filter(appt => appt.date && appt.time && appt.clientName);
+}
+
+function showAppViews() {
+    calendarView.style.display = 'block';
     dailyView.style.display = 'none';
     formView.style.display = 'none';
 }
 
-showAuthView();
-
-function showAppViews() {
-    authView.style.display = 'none';
-    calendarView.style.display = 'block';
+function saveAppointments() {
+    saveLocalCache();
 }
 
-async function saveAppointmentsForUser() {
-    if (!currentUser) return;
-
-    saveLocalCache(currentUser.uid);
-
-    try {
-        await db.collection('users').doc(currentUser.uid).set({
-            appointments,
-            lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
-    } catch (error) {
-        console.error('Unable to save appointments:', error);
-        authStatus.innerText = 'Unable to save appointments. Check your network connection.';
-    }
+function loadAppointments() {
+    appointments = loadLocalCache();
 }
 
-async function loadAppointmentsForUser(user) {
-    try {
-        const userDoc = await db.collection('users').doc(user.uid).get();
-        const localCache = loadLocalCache(user.uid);
+function exportAppointments() {
+    const blob = new Blob([JSON.stringify(appointments, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'appointments.json';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+}
 
-        if (userDoc.exists) {
-            const remoteAppointments = userDoc.data().appointments || [];
-            if (remoteAppointments.length > 0) {
-                appointments = remoteAppointments;
-                saveLocalCache(user.uid);
-            } else if (localCache.length > 0) {
-                appointments = localCache;
-                await db.collection('users').doc(user.uid).set({
-                    appointments: localCache,
-                    lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
-                }, { merge: true });
-            } else {
-                appointments = [];
+function handleImportFile(file) {
+    const reader = new FileReader();
+    reader.onload = function() {
+        try {
+            const imported = JSON.parse(reader.result);
+            const merged = importAppointmentsFromJson(imported);
+            if (merged.length === 0) {
+                alert('No valid appointments found in the imported file.');
+                return;
             }
-        } else {
-            appointments = localCache;
-            if (localCache.length > 0) {
-                await db.collection('users').doc(user.uid).set({
-                    appointments: localCache,
-                    lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
-                }, { merge: true });
-            }
-        }
-    } catch (error) {
-        console.error('Unable to load appointments:', error);
-        authStatus.innerText = 'Unable to load appointments. Check your network connection.';
-        appointments = loadLocalCache(user.uid);
-    }
-}
-
-function updateAuthUI(user) {
-    if (user) {
-        const displayName = user.displayName || user.email || 'User';
-        const email = user.email || '';
-        authStatus.innerText = `Signed in as ${displayName}`;
-        loginBtn.style.display = 'none';
-        logoutBtn.style.display = 'none';
-        userInfo.innerHTML = `
-            <div class="user-info-name">${displayName}</div>
-            <div class="user-info-email">${email}</div>
-        `;
-        userIconBtn.style.display = 'inline-flex';
-        userDropdown.classList.add('hidden');
-        showAppViews();
-    } else {
-        authStatus.innerText = appointments.length > 0
-            ? 'Signed out. Sign in to sync appointments.'
-            : 'Sign in to sync appointments across devices.';
-        loginBtn.style.display = 'inline-block';
-        logoutBtn.style.display = 'none';
-        userIconBtn.style.display = 'none';
-        userDropdown.classList.add('hidden');
-
-        if (appointments.length > 0) {
-            showAppViews();
+            appointments = merged;
+            saveAppointments();
             renderCalendar();
-        } else {
-            showAuthView();
+            if (currentSelectedDate) {
+                renderDailyAppointments();
+            }
+            alert('Appointments imported successfully.');
+        } catch (error) {
+            alert('Failed to import appointments: ' + error.message);
         }
-    }
+    };
+    reader.readAsText(file);
 }
 
-
-loginBtn.addEventListener('click', async () => {
-    const provider = new firebase.auth.GoogleAuthProvider();
-    try {
-        await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-        await auth.signInWithPopup(provider);
-    } catch (error) {
-        // If a popup is blocked or unavailable, fall back to redirect mode.
-        if (error.code === 'auth/popup-blocked' || error.code === 'auth/cancelled-popup-request') {
-            try {
-                await auth.signInWithRedirect(provider);
-            } catch (redirectError) {
-                alert('Google sign-in failed: ' + redirectError.message);
-            }
-        } else {
-            alert('Google sign-in failed: ' + error.message);
-        }
-    }
+settingsBtn.addEventListener('click', (event) => {
+    event.stopPropagation();
+    settingsMenu.classList.toggle('hidden');
 });
 
-logoutBtn.addEventListener('click', async () => {
-    await auth.signOut();
+importMenuBtn.addEventListener('click', () => {
+    settingsMenu.classList.add('hidden');
+    importFileInput.click();
 });
 
-auth.getRedirectResult().catch(error => {
-    console.error('Redirect sign-in error:', error);
-    authStatus.innerText = 'Google sign-in failed: ' + error.message;
+exportMenuBtn.addEventListener('click', () => {
+    settingsMenu.classList.add('hidden');
+    exportAppointments();
 });
 
-auth.onAuthStateChanged(async (user) => {
-    currentUser = user;
-
-    if (user) {
-        authStatus.innerText = 'Loading appointments...';
-        updateAuthUI(user);
-        await loadAppointmentsForUser(user);
+deleteAllBtn.addEventListener('click', () => {
+    settingsMenu.classList.add('hidden');
+    if (confirm('Delete all appointments from this device?')) {
+        appointments = [];
+        saveAppointments();
         renderCalendar();
         if (currentSelectedDate) {
             renderDailyAppointments();
         }
-    } else {
-        appointments = [];
-        currentSelectedDate = '';
-        updateAuthUI(null);
     }
 });
 
-userIconBtn.addEventListener('click', (event) => {
-    event.stopPropagation();
-    userDropdown.classList.toggle('hidden');
-});
-
-userLogoutBtn.addEventListener('click', async () => {
-    await auth.signOut();
-    userDropdown.classList.add('hidden');
+importFileInput.addEventListener('change', (event) => {
+    const file = event.target.files[0];
+    if (file) {
+        handleImportFile(file);
+    }
+    importFileInput.value = '';
 });
 
 document.addEventListener('click', (event) => {
-    if (!userDropdown.contains(event.target) && !userIconBtn.contains(event.target)) {
-        userDropdown.classList.add('hidden');
+    if (!settingsMenu.contains(event.target) && event.target !== settingsBtn) {
+        settingsMenu.classList.add('hidden');
     }
 });
 
@@ -262,6 +198,7 @@ document.addEventListener('click', (event) => {
 dailyBackBtn.addEventListener('click', () => {
     dailyView.style.display = 'none';
     calendarView.style.display = 'block';
+    dailyNavigationFooter.style.display = 'none';
 });
 
 // The daily-add button was removed; adding appointments still possible via timeline clicks.
@@ -270,11 +207,15 @@ dailyBackBtn.addEventListener('click', () => {
 backBtn.addEventListener('click', () => {
     formView.style.display = 'none';
     dailyView.style.display = 'block';
+    dailyNavigationFooter.style.display = 'flex';
 });
 
 // 4. Calendar Logic Setup
 const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 let currentDate = new Date(); // Grabs today's actual date
+
+loadAppointments();
+renderCalendar();
 
 function renderCalendar() {
     const year = currentDate.getFullYear();
@@ -283,6 +224,7 @@ function renderCalendar() {
     // Figure out what day of the week the 1st lands on, and how many days are in the month
     const firstDay = new Date(year, month, 1).getDay();
     const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const prevMonthDays = new Date(year, month, 0).getDate();
 
     // Start building the HTML, now including the navigation arrows
     let calendarHTML = `
@@ -300,70 +242,106 @@ function renderCalendar() {
         calendarHTML += `<div class="day-name">${day}</div>`;
     });
 
-    // Add invisible empty boxes for the days before the 1st of the month
-    for (let i = 0; i < firstDay; i++) {
-        calendarHTML += `<div class="calendar-day empty"></div>`;
+    // Fill the leading slots with the last days of the previous month
+    for (let i = firstDay - 1; i >= 0; i--) {
+        const day = prevMonthDays - i;
+        const prevDate = new Date(year, month - 1, day);
+        const dateString = formatDate(prevDate);
+        calendarHTML += `
+            <div class="calendar-day adjacent-month" onclick="openDay('${dateString}')">
+                ${day}
+                ${renderDayDots(dateString)}
+            </div>
+        `;
     }
 
     for (let day = 1; day <= daysInMonth; day++) {
-    
-        // 1. Format dates and check if it's "Today"
-        const formattedDay = String(day).padStart(2, '0');
-        const formattedMonth = String(month + 1).padStart(2, '0');
-        const thisDateString = `${year}-${formattedMonth}-${formattedDay}`;
-
+        const thisDateString = formatDate(new Date(year, month, day));
         const today = new Date();
-        const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        const todayString = formatDate(today);
         const isToday = (thisDateString === todayString);
 
-        // 2. Prepare dots (each appointment = half-dot)
-        const daysAppts = appointments.filter(appt => appt.date === thisDateString);
-        const fullDots = Math.floor(daysAppts.length / 2); // two half-dots -> one full dot
-        const hasHalf = daysAppts.length % 2 === 1;       // leftover single half-dot
-        let dotsHTML = '<div class="day-dots">';
-        for (let i = 0; i < fullDots; i++) {
-            dotsHTML += '<div class="dot"></div>';
-        }
-        if (hasHalf) {
-            dotsHTML += '<div class="dot half"></div>';
-        }
-        dotsHTML += '</div>';
-
-        // 3. Draw the day block
-        // We apply the 'today' class if it's a match, but ALWAYS include the onclick
         calendarHTML += `
-            <div class="calendar-day ${isToday ? 'today' : ''}" onclick="openDay(${day})">
+            <div class="calendar-day ${isToday ? 'today' : ''}" onclick="openDay('${thisDateString}')">
                 ${day}
-                ${dotsHTML}
+                ${renderDayDots(thisDateString)}
             </div>
         `;
-}
+    }
+
+    // Fill the trailing slots with the first days of the next month
+    const totalCells = firstDay + daysInMonth;
+    const trailingCells = (7 - (totalCells % 7)) % 7;
+    for (let i = 1; i <= trailingCells; i++) {
+        const nextDate = new Date(year, month + 1, i);
+        const dateString = formatDate(nextDate);
+        calendarHTML += `
+            <div class="calendar-day adjacent-month" onclick="openDay('${dateString}')">
+                ${i}
+                ${renderDayDots(dateString)}
+            </div>
+        `;
+    }
 
     calendarHTML += `</div>`; // Close the grid
-
-    // Inject all this generated HTML into the screen
     calendarContainer.innerHTML = calendarHTML;
 }
 
-// 5. What happens when she taps a day
-function openDay(day) {
-    const year = currentDate.getFullYear();
-    const month = String(currentDate.getMonth() + 1).padStart(2, '0');
-    const formattedDay = String(day).padStart(2, '0');
-    
-    // Save the date she tapped into our memory variable
-    currentSelectedDate = `${year}-${month}-${formattedDay}`;
+function renderDayDots(dateString) {
+    const daysAppts = appointments.filter(appt => appt.date === dateString);
+    const fullDots = Math.floor(daysAppts.length / 2);
+    const hasHalf = daysAppts.length % 2 === 1;
+    let dotsHTML = '<div class="day-dots">';
+    for (let i = 0; i < fullDots; i++) {
+        dotsHTML += '<div class="dot"></div>';
+    }
+    if (hasHalf) {
+        dotsHTML += '<div class="dot half"></div>';
+    }
+    dotsHTML += '</div>';
+    return dotsHTML;
+}
 
-    // Format the date to look nice for the header (e.g., "Tuesday, Oct 15")
-    const displayDate = new Date(currentSelectedDate + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+function formatDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+// 5. What happens when she taps a day
+function openDay(dateString) {
+    const selectedDate = new Date(dateString + 'T00:00:00');
+    currentSelectedDate = dateString;
+    currentDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
+
+    const displayDate = selectedDate.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
     dailyTitle.innerText = displayDate;
+        // Animate the title briefly so the user knows the day changed
+        if (dailyTitle) {
+            dailyTitle.classList.remove('day-change-animate');
+            void dailyTitle.offsetWidth; // force reflow to restart animation
+            dailyTitle.classList.add('day-change-animate');
+            const handler = () => {
+                dailyTitle.classList.remove('day-change-animate');
+                dailyTitle.removeEventListener('animationend', handler);
+            };
+            dailyTitle.addEventListener('animationend', handler);
+        }
 
     // Switch the screens
     calendarView.style.display = 'none';
     dailyView.style.display = 'block';
+    dailyNavigationFooter.style.display = 'flex';
 
     // Draw the appointments for this specific day
     renderDailyAppointments();
+
+    // Ensure no leftover transforms from prior interactions
+    if (dailyViewContent) {
+        dailyViewContent.style.transition = '';
+        dailyViewContent.style.transform = '';
+    }
 }
 
 function openNewAppointmentForm(date, time) {
@@ -374,6 +352,7 @@ function openNewAppointmentForm(date, time) {
     formTitle.innerText = 'New Appointment';
 
     dailyView.style.display = 'none';
+    dailyNavigationFooter.style.display = 'none';
     formView.style.display = 'block';
     window.scrollTo(0, 0);
 }
@@ -413,11 +392,13 @@ appointmentForm.addEventListener('submit', async function(event) {
 
     // Always add new appointments (no edit mode)
     appointments.push(appointmentData);
+    currentSelectedDate = appointmentData.date;
 
-    await saveAppointmentsForUser();
+    saveAppointments();
     appointmentForm.reset();
     formView.style.display = 'none';
     dailyView.style.display = 'block';
+    dailyNavigationFooter.style.display = 'flex';
     renderDailyAppointments();
     renderCalendar();
 });
@@ -491,6 +472,7 @@ function renderDailyAppointments() {
     });
 
     timelineHTML += `</div>`; // Close timeline container
+
     dailyListContainer.innerHTML = timelineHTML;
 }
 
@@ -554,9 +536,9 @@ function viewAppointmentDetails(id) {
     detailsEditBtn.innerText = 'Delete';
     detailsEditBtn.style.background = '#ff3b30';
     detailsEditBtn.style.color = '#fff';
-    detailsEditBtn.onclick = async () => {
+    detailsEditBtn.onclick = () => {
         appointments = appointments.filter(a => a.id !== id);
-        await saveAppointmentsForUser();
+        saveAppointments();
         closeDetailsPopup();
         renderDailyAppointments();
         renderCalendar();
@@ -592,6 +574,12 @@ function changeMonth(direction) {
 
     // 2. Redraw the calendar with the new month
     renderCalendar();
+
+    // Clear any inline transforms that might remain
+    if (calendarView) {
+        calendarView.style.transition = '';
+        calendarView.style.transform = '';
+    }
 }
 
 // 12. Daily View Navigation (Previous / Next Day)
@@ -613,83 +601,34 @@ function changeDailyViewDay(direction) {
     // 5. Update the Header Title with the new date
     const displayDate = currentDateObj.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
     dailyTitle.innerText = displayDate;
+        // small animation for tapping a day from the calendar
+        if (dailyTitle) {
+            dailyTitle.classList.remove('day-change-animate');
+            void dailyTitle.offsetWidth;
+            dailyTitle.classList.add('day-change-animate');
+            const handler2 = () => {
+                dailyTitle.classList.remove('day-change-animate');
+                dailyTitle.removeEventListener('animationend', handler2);
+            };
+            dailyTitle.addEventListener('animationend', handler2);
+        }
     
-    // --- NEW ANIMATION LOGIC ---
-    const listContainer = document.getElementById('daily-list-container');
-    
-    // Quickly remove old animation classes so we can replay them
-    listContainer.classList.remove('slide-in-right', 'slide-in-left');
-    
-    // This weird-looking line forces the browser to register the removal before adding it back
-    void listContainer.offsetWidth; 
-    
-    // Apply the correct animation based on which arrow was tapped
-    if (direction === 1) {
-        listContainer.classList.add('slide-in-right'); // Next day slides in from the right
-    } else {
-        listContainer.classList.add('slide-in-left');  // Previous day slides in from the left
-    }
-    // ---------------------------
+    // Swipe animations removed — navigation is instant via button press
 
     // 6. Redraw the timeline to show the new day's appointments!
     renderDailyAppointments();
     
     // --- NEW FIX: Force the screen to scroll back to the top (9:00 AM) ---
     window.scrollTo({ top: 0, behavior: 'instant' });
+
+    // Clear any leftover transforms so the content can't be dragged off-screen
+    if (dailyViewContent) {
+        dailyViewContent.style.transition = '';
+        dailyViewContent.style.transform = '';
+    }
 }
 
 // Listen for the button clicks
+// Restore day navigation button handlers
 prevDayBtn.addEventListener('click', () => changeDailyViewDay(-1));
 nextDayBtn.addEventListener('click', () => changeDailyViewDay(1));
-
-// Swipe left/right on the daily schedule to go to the next/previous day
-let dailySwipeStartX = 0;
-let dailySwipeStartY = 0;
-const dailySwipeThreshold = 50;
-const dailySwipeRestraint = 80;
-
-dailyView.addEventListener('touchstart', (event) => {
-    const touch = event.changedTouches[0];
-    dailySwipeStartX = touch.clientX;
-    dailySwipeStartY = touch.clientY;
-});
-
-dailyView.addEventListener('touchend', (event) => {
-    const touch = event.changedTouches[0];
-    const deltaX = touch.clientX - dailySwipeStartX;
-    const deltaY = touch.clientY - dailySwipeStartY;
-
-    if (Math.abs(deltaX) > dailySwipeThreshold && Math.abs(deltaY) < dailySwipeRestraint) {
-        if (deltaX > 0) {
-            changeDailyViewDay(-1);
-        } else {
-            changeDailyViewDay(1);
-        }
-    }
-});
-
-// Swipe left/right on the calendar to go to the next/previous month
-let calendarSwipeStartX = 0;
-let calendarSwipeStartY = 0;
-const calendarSwipeThreshold = 50;
-const calendarSwipeRestraint = 80;
-
-calendarView.addEventListener('touchstart', (event) => {
-    const touch = event.changedTouches[0];
-    calendarSwipeStartX = touch.clientX;
-    calendarSwipeStartY = touch.clientY;
-});
-
-calendarView.addEventListener('touchend', (event) => {
-    const touch = event.changedTouches[0];
-    const deltaX = touch.clientX - calendarSwipeStartX;
-    const deltaY = touch.clientY - calendarSwipeStartY;
-
-    if (Math.abs(deltaX) > calendarSwipeThreshold && Math.abs(deltaY) < calendarSwipeRestraint) {
-        if (deltaX > 0) {
-            changeMonth(-1);
-        } else {
-            changeMonth(1);
-        }
-    }
-});

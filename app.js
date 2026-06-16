@@ -667,3 +667,29 @@ dailyView.addEventListener('touchend', (event) => {
         }
     }
 });
+
+// Swipe left/right on the calendar to go to the next/previous month
+let calendarSwipeStartX = 0;
+let calendarSwipeStartY = 0;
+const calendarSwipeThreshold = 50;
+const calendarSwipeRestraint = 80;
+
+calendarView.addEventListener('touchstart', (event) => {
+    const touch = event.changedTouches[0];
+    calendarSwipeStartX = touch.clientX;
+    calendarSwipeStartY = touch.clientY;
+});
+
+calendarView.addEventListener('touchend', (event) => {
+    const touch = event.changedTouches[0];
+    const deltaX = touch.clientX - calendarSwipeStartX;
+    const deltaY = touch.clientY - calendarSwipeStartY;
+
+    if (Math.abs(deltaX) > calendarSwipeThreshold && Math.abs(deltaY) < calendarSwipeRestraint) {
+        if (deltaX > 0) {
+            changeMonth(-1);
+        } else {
+            changeMonth(1);
+        }
+    }
+});

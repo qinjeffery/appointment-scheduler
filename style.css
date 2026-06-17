@@ -499,9 +499,18 @@ main {
     gap: 2px;
     overflow: hidden;
     box-shadow: var(--shadow-sm);
-    cursor: pointer;
+    cursor: grab;
+    touch-action: none;
     z-index: 2;
     transition: box-shadow 0.15s ease;
+}
+
+.visual-block.dragging {
+    z-index: 100;
+    opacity: 0.9;
+    cursor: grabbing;
+    box-shadow: var(--shadow-lg);
+    transition: none;
 }
 
 .visual-block:hover {
@@ -521,6 +530,15 @@ main {
     font-size: 14px;
     color: var(--text-secondary);
     margin-top: 0;
+}
+
+.visual-block-time {
+    position: absolute;
+    top: 6px;
+    right: 10px;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-secondary);
 }
 
 .visual-block strong {

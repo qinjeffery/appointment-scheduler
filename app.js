@@ -466,10 +466,14 @@ function renderDailyAppointments() {
             colorClass = 'block-shampoo';
         }
 
-
+        const displayHour = hour > 12 ? hour - 12 : (hour === 0 ? 12 : hour);
+        const amPm = hour >= 12 ? 'PM' : 'AM';
+        const displayMinute = min === 0 ? '' : `:${String(min).padStart(2, '0')}`;
+        const cardTimeLabel = `${displayHour}${displayMinute}${amPm}`;
 
         timelineHTML += `
-            <div class="visual-block ${colorClass}" style="top: ${topPx}px; height: ${heightPx}px;" onclick="viewAppointmentDetails(${appt.id})">
+            <div class="visual-block ${colorClass}" style="top: ${topPx}px; height: ${heightPx}px;" onpointerdown="handleBlockPointerDown(event, ${appt.id})">
+                <div class="visual-block-time">${cardTimeLabel}</div>
                 <div class="visual-block-title"><strong>${appt.clientName}</strong></div>
                 <div class="visual-block-meta">${appt.services.join(', ')}</div>
             </div>
@@ -644,3 +648,126 @@ function changeDailyViewDay(direction) {
 
 prevDayBtn.addEventListener('click', () => changeDailyViewDay(-1));
 nextDayBtn.addEventListener('click', () => changeDailyViewDay(1));
+
+// --- Drag and Drop Logic ---
+let draggedBlockId = null;
+let dragStartY = 0;
+let dragStartTop = 0;
+let isDragging = false;
+let draggedElement = null;
+
+function handleBlockPointerDown(event, apptId) {
+    if (event.button !== 0 && event.type === 'pointerdown') return;
+    event.preventDefault();
+    event.stopPropagation();
+
+    draggedBlockId = apptId;
+    isDragging = false;
+    draggedElement = event.currentTarget;
+    dragStartY = event.clientY;
+    dragStartTop = parseInt(draggedElement.style.top, 10) || 0;
+
+    draggedElement.setPointerCapture(event.pointerId);
+
+    draggedElement.addEventListener('pointermove', handleBlockPointerMove);
+    draggedElement.addEventListener('pointerup', handleBlockPointerUp);
+    draggedElement.addEventListener('pointercancel', handleBlockPointerUp);
+}
+
+function handleBlockPointerMove(event) {
+    if (!draggedBlockId || !draggedElement) return;
+    
+    const deltaY = event.clientY - dragStartY;
+    if (Math.abs(deltaY) > 3) {
+        if (!isDragging) {
+            isDragging = true;
+            draggedElement.classList.add('dragging');
+        }
+        
+        let newTop = dragStartTop + deltaY;
+        newTop = Math.max(0, Math.min(newTop, 2400 - 60)); // timeline is 2400px, block is 60px
+        draggedElement.style.top = `${newTop}px`;
+    }
+}
+
+function handleBlockPointerUp(event) {
+    if (!draggedBlockId || !draggedElement) return;
+
+    draggedElement.removeEventListener('pointermove', handleBlockPointerMove);
+    draggedElement.removeEventListener('pointerup', handleBlockPointerUp);
+    draggedElement.removeEventListener('pointercancel', handleBlockPointerUp);
+    draggedElement.releasePointerCapture(event.pointerId);
+    draggedElement.classList.remove('dragging');
+
+    if (!isDragging) {
+        viewAppointmentDetails(draggedBlockId);
+    } else {
+        const currentTop = parseInt(draggedElement.style.top, 10);
+        const snappedTop = Math.round(currentTop / 60) * 60; 
+        
+        const minutesFrom9AM = snappedTop / 4;
+        const totalMinutes = (9 * 60) + minutesFrom9AM;
+        const newHour = Math.floor(totalMinutes / 60);
+        const newMinute = totalMinutes % 60;
+        const newTimeStr = `${String(newHour).padStart(2, '0')}:${String(newMinute).padStart(2, '0')}`;
+
+        const appt = appointments.find(a => a.id === draggedBlockId);
+        
+        if (appt && appt.time !== newTimeStr) {
+            applyPushLogicAndSave(appt, newTimeStr);
+        } else {
+            renderDailyAppointments();
+        }
+    }
+
+    draggedBlockId = null;
+    draggedElement = null;
+    isDragging = false;
+}
+
+function applyPushLogicAndSave(draggedAppt, newTimeStr) {
+    const timeToMinutes = (t) => {
+        const [h, m] = t.split(':');
+        return parseInt(h) * 60 + parseInt(m);
+    };
+    const minToTimeStr = (m) => {
+        const h = Math.floor(m / 60);
+        const mm = m % 60;
+        return `${String(h).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+    };
+
+    let occupied = new Set();
+    let newMins = timeToMinutes(newTimeStr);
+    
+    // Max time is 19:00 = 1140 mins
+    if (newMins > 1140) newMins = 1140;
+    
+    occupied.add(newMins);
+    draggedAppt.time = minToTimeStr(newMins);
+
+    const todaysAppts = appointments.filter(a => a.date === draggedAppt.date);
+    let otherAppts = todaysAppts.filter(a => a.id !== draggedAppt.id);
+    
+    otherAppts.sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
+    
+    for (let app of otherAppts) {
+        let mins = timeToMinutes(app.time);
+        if (occupied.has(mins)) {
+            let nextMins = mins;
+            while (occupied.has(nextMins)) {
+                nextMins += 15;
+            }
+            if (nextMins <= 1140) {
+                app.time = minToTimeStr(nextMins);
+                mins = nextMins;
+            } else {
+                app.time = minToTimeStr(1140);
+                mins = 1140;
+            }
+        }
+        occupied.add(mins);
+    }
+    
+    saveAppointments();
+    renderDailyAppointments();
+}

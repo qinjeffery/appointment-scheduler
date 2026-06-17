@@ -1,16 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="description" content="Appointment scheduler for managing client bookings and services.">
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-touch-icon" href="icon.png">
-    <title>Appointments
-    </title>
+    <title>Appointments</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <div id="calendar-view">
@@ -21,7 +23,7 @@
                 <div id="settings-menu" class="settings-menu hidden">
                     <button id="import-menu-btn" class="settings-menu-item">Import</button>
                     <button id="export-menu-btn" class="settings-menu-item">Export</button>
-                    <button id="delete-all-btn" class="settings-menu-item delete-all-btn">Delete all appointments</button>
+                    <button id="delete-all-btn" class="settings-menu-item delete-all-btn">Delete all</button>
                 </div>
                 <input type="file" id="import-file-input" accept=".json" style="display: none;">
             </div>
@@ -35,28 +37,28 @@
     <div id="daily-view" style="display: none;">
         <div id="daily-view-content">
             <header>
-                <h2 id="daily-title" style="font-weight: bold; font-size: 25px;" margin="0">Date</h2>
+                <h2 id="daily-title">Date</h2>
             </header>
             <main id="daily-list-container"></main>
         </div>
     </div>
 
     <footer id="daily-navigation-footer" class="daily-navigation-footer" style="display: none;">
-        <button id="prev-day-btn" class="day-nav-btn" style="padding: 10px 30px;">←</button>
-        <button id="daily-back-btn" class="day-nav-btn" style="background-color: #007aff;">Calendar</button>
-        <button id="next-day-btn" class="day-nav-btn" style="padding: 10px 30px;">→</button>
+        <button id="prev-day-btn" class="day-nav-btn">←</button>
+        <button id="daily-back-btn" class="day-nav-btn">Calendar</button>
+        <button id="next-day-btn" class="day-nav-btn">→</button>
     </footer>
 
     <div id="form-view" style="display: none;">
         <header>
-            <button id="back-btn">Back</button>
+            <button id="back-btn">← Back</button>
             <h2 id="form-title">New Appointment</h2>
         </header>
 
         <main>
             <form id="appointment-form">
                 <label for="client-name">Name</label>
-                <input type="text" id="client-name" required>
+                <input type="text" id="client-name" required placeholder="">
 
                 <div class="datetime-row">
                     <div class="datetime-field">
@@ -102,25 +104,25 @@
                     <label for="ppl-4">4</label>
                 </div>
 
-                <div class = "optional-group">
+                <div class="optional-group">
                     <label for="phone">Phone Number</label>
-                    <input type="tel" id="phone">
+                    <input type="tel" id="phone" placeholder="">
 
                     <label for="notes">Notes</label>
-                    <textarea id="notes" rows="3"></textarea>
+                    <textarea id="notes" rows="3" placeholder=""></textarea>
                 </div>
 
                 <button type="submit" id="save-btn">Save Appointment</button>
 
             </form>
         </main>
-        </div>
+    </div>
 
     <div id="details-popup" class="details-popup hidden">
         <div id="details-popup-card" class="details-popup-card">
             <div id="details-popup-content" class="details-popup-content"></div>
             <div class="details-popup-actions">
-                <button id="details-edit-btn" class="popup-btn edit-btn">Change</button>
+                <button id="details-edit-btn" class="popup-btn edit-btn">Delete</button>
                 <button id="details-ok-btn" class="popup-btn ok-btn">Okay</button>
             </div>
         </div>
@@ -128,4 +130,5 @@
 
     <script src="app.js"></script>
 </body>
+
 </html>

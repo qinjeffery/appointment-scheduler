@@ -51,15 +51,15 @@ function getAppointmentColorClass(appt) {
 function getAppointmentBackgroundColor(colorClass) {
     switch (colorClass) {
         case 'block-color':
-            return '#fceeff';
+            return '#f5edff';
         case 'block-perm':
-            return '#fff5f3';
+            return '#fff0f0';
         case 'block-styling':
-            return '#fff8f0';
+            return '#fff4e6';
         case 'block-shampoo':
-            return '#f8fff6';
+            return '#edfcf2';
         default:
-            return '#eef6ff';
+            return '#ededfa';
     }
 }
 
@@ -104,7 +104,7 @@ function importAppointmentsFromJson(json) {
 }
 
 function showAppViews() {
-    calendarView.style.display = 'block';
+    calendarView.style.display = 'flex';
     dailyView.style.display = 'none';
     formView.style.display = 'none';
 }
@@ -197,7 +197,7 @@ document.addEventListener('click', (event) => {
 
 dailyBackBtn.addEventListener('click', () => {
     dailyView.style.display = 'none';
-    calendarView.style.display = 'block';
+    calendarView.style.display = 'flex';
     dailyNavigationFooter.style.display = 'none';
 });
 
@@ -415,7 +415,7 @@ function renderDailyAppointments() {
     const slotCount = 40;
     for (let slotIndex = 0; slotIndex <= slotCount; slotIndex++) {
         const minutesFrom9AM = slotIndex * 15;
-        const topPosition = minutesFrom9AM * 3;
+        const topPosition = minutesFrom9AM * 4;
         const hour = 9 + Math.floor(minutesFrom9AM / 60);
         const minute = minutesFrom9AM % 60;
         const displayHour = hour > 12 ? hour - 12 : hour;
@@ -445,8 +445,8 @@ function renderDailyAppointments() {
 
 
         const minutesFrom9AM = ((hour - 9) * 60) + min;
-        const topPx = minutesFrom9AM * 3;
-        const heightPx = apptDuration * 3;
+        const topPx = minutesFrom9AM * 4;
+        const heightPx = apptDuration * 4;
 
 
         let colorClass = 'block-haircut';
@@ -530,12 +530,10 @@ function viewAppointmentDetails(id) {
 
     const colorClass = getAppointmentColorClass(appt);
     detailsPopupCard.style.backgroundColor = getAppointmentBackgroundColor(colorClass);
-    detailsPopupCard.style.border = '1px solid rgba(0,0,0,0.08)';
+    detailsPopupCard.style.border = '1px solid rgba(0,0,0,0.06)';
 
 
     detailsEditBtn.innerText = 'Delete';
-    detailsEditBtn.style.background = '#ff3b30';
-    detailsEditBtn.style.color = '#fff';
     detailsEditBtn.onclick = () => {
         appointments = appointments.filter(a => a.id !== id);
         saveAppointments();
@@ -614,9 +612,18 @@ function changeDailyViewDay(direction) {
         }
 
 
-
-
     renderDailyAppointments();
+
+    // Slide animation on the timeline content
+    const slideClass = direction === 1 ? 'daily-slide-left' : 'daily-slide-right';
+    dailyListContainer.classList.remove('daily-slide-left', 'daily-slide-right');
+    void dailyListContainer.offsetWidth;
+    dailyListContainer.classList.add(slideClass);
+    const slideHandler = () => {
+        dailyListContainer.classList.remove(slideClass);
+        dailyListContainer.removeEventListener('animationend', slideHandler);
+    };
+    dailyListContainer.addEventListener('animationend', slideHandler);
 
 
     window.scrollTo({ top: 0, behavior: 'instant' });

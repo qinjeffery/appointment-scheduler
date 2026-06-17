@@ -489,7 +489,12 @@ main {
     left: 6px;
     right: 6px;
     background-color: var(--color-haircut-bg);
+    appearance: none;
+    -webkit-appearance: none;
     border-left: 5px solid var(--color-haircut);
+    border-top: none;
+    border-right: none;
+    border-bottom: none;
     border-radius: var(--radius-sm);
     padding: 4px 14px;
     display: flex;
@@ -499,18 +504,11 @@ main {
     gap: 2px;
     overflow: hidden;
     box-shadow: var(--shadow-sm);
-    cursor: grab;
-    touch-action: none;
+    cursor: pointer;
     z-index: 2;
+    font: inherit;
+    text-align: left;
     transition: box-shadow 0.15s ease;
-}
-
-.visual-block.dragging {
-    z-index: 100;
-    opacity: 0.9;
-    cursor: grabbing;
-    box-shadow: var(--shadow-lg);
-    transition: none;
 }
 
 .visual-block:hover {

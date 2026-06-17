@@ -131,7 +131,7 @@ function exportAppointments() {
 
 function handleImportFile(file) {
     const reader = new FileReader();
-    reader.onload = function() {
+    reader.onload = function () {
         try {
             const imported = JSON.parse(reader.result);
             const merged = importAppointmentsFromJson(imported);
@@ -318,16 +318,16 @@ function openDay(dateString) {
     const displayDate = selectedDate.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
     dailyTitle.innerText = displayDate;
 
-        if (dailyTitle) {
+    if (dailyTitle) {
+        dailyTitle.classList.remove('day-change-animate');
+        void dailyTitle.offsetWidth;
+        dailyTitle.classList.add('day-change-animate');
+        const handler = () => {
             dailyTitle.classList.remove('day-change-animate');
-            void dailyTitle.offsetWidth;
-            dailyTitle.classList.add('day-change-animate');
-            const handler = () => {
-                dailyTitle.classList.remove('day-change-animate');
-                dailyTitle.removeEventListener('animationend', handler);
-            };
-            dailyTitle.addEventListener('animationend', handler);
-        }
+            dailyTitle.removeEventListener('animationend', handler);
+        };
+        dailyTitle.addEventListener('animationend', handler);
+    }
 
 
     calendarView.style.display = 'none';
@@ -336,6 +336,11 @@ function openDay(dateString) {
 
 
     renderDailyAppointments();
+
+    // The daily view has its own scroll container, so we must reset its scrollTop
+    if (dailyViewContent) {
+        dailyViewContent.scrollTop = 0;
+    }
 
 
     if (dailyViewContent) {
@@ -363,7 +368,7 @@ renderCalendar();
 
 const appointmentForm = document.getElementById('appointment-form');
 
-appointmentForm.addEventListener('submit', async function(event) {
+appointmentForm.addEventListener('submit', async function (event) {
 
     event.preventDefault();
 
@@ -600,16 +605,16 @@ function changeDailyViewDay(direction) {
     const displayDate = currentDateObj.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
     dailyTitle.innerText = displayDate;
 
-        if (dailyTitle) {
+    if (dailyTitle) {
+        dailyTitle.classList.remove('day-change-animate');
+        void dailyTitle.offsetWidth;
+        dailyTitle.classList.add('day-change-animate');
+        const handler2 = () => {
             dailyTitle.classList.remove('day-change-animate');
-            void dailyTitle.offsetWidth;
-            dailyTitle.classList.add('day-change-animate');
-            const handler2 = () => {
-                dailyTitle.classList.remove('day-change-animate');
-                dailyTitle.removeEventListener('animationend', handler2);
-            };
-            dailyTitle.addEventListener('animationend', handler2);
-        }
+            dailyTitle.removeEventListener('animationend', handler2);
+        };
+        dailyTitle.addEventListener('animationend', handler2);
+    }
 
 
     renderDailyAppointments();

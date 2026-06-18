@@ -31,6 +31,8 @@ const detailsOkBtn = document.getElementById('details-ok-btn');
 
 let currentSelectedDate = '';
 let appointments = [];
+let viewTransitionTimer = null;
+const viewTransitionDuration = 170;
 
 function getAppointmentColorClass(appt) {
     if (appt.services.includes('Color')) {
@@ -123,6 +125,84 @@ function resetDailyScroll() {
     });
 }
 
+function clearViewTransition() {
+    if (viewTransitionTimer) {
+        clearTimeout(viewTransitionTimer);
+        viewTransitionTimer = null;
+    }
+
+    calendarView.classList.remove('calendar-view-pop-in', 'view-transition-lock');
+    dailyView.classList.remove('daily-view-transition', 'daily-view-pop-in', 'daily-view-pop-out', 'view-transition-lock');
+    dailyNavigationFooter.classList.remove('daily-footer-pop-in', 'daily-footer-pop-out', 'view-transition-lock');
+    formView.classList.remove('form-view-transition', 'form-view-pop-in', 'form-view-pop-out', 'view-transition-lock');
+}
+
+function showDailyViewWithPopIn() {
+    clearViewTransition();
+
+    dailyView.style.display = 'block';
+    dailyNavigationFooter.style.display = 'flex';
+    dailyView.classList.add('daily-view-transition', 'daily-view-pop-in', 'view-transition-lock');
+    dailyNavigationFooter.classList.add('daily-footer-pop-in', 'view-transition-lock');
+
+    viewTransitionTimer = setTimeout(() => {
+        calendarView.style.display = 'none';
+        dailyView.classList.remove('daily-view-transition', 'daily-view-pop-in', 'view-transition-lock');
+        dailyNavigationFooter.classList.remove('daily-footer-pop-in', 'view-transition-lock');
+        viewTransitionTimer = null;
+    }, viewTransitionDuration);
+}
+
+function showCalendarWithPopOut() {
+    clearViewTransition();
+
+    calendarView.style.display = 'flex';
+    dailyView.classList.add('daily-view-transition', 'daily-view-pop-out', 'view-transition-lock');
+    dailyNavigationFooter.classList.add('daily-footer-pop-out', 'view-transition-lock');
+    calendarView.classList.add('calendar-view-pop-in', 'view-transition-lock');
+
+    viewTransitionTimer = setTimeout(() => {
+        dailyView.style.display = 'none';
+        dailyNavigationFooter.style.display = 'none';
+        dailyView.classList.remove('daily-view-transition', 'daily-view-pop-out', 'view-transition-lock');
+        dailyNavigationFooter.classList.remove('daily-footer-pop-out', 'view-transition-lock');
+        calendarView.classList.remove('calendar-view-pop-in', 'view-transition-lock');
+        viewTransitionTimer = null;
+    }, viewTransitionDuration);
+}
+
+function showFormWithPopIn() {
+    clearViewTransition();
+
+    formView.style.display = 'block';
+    formView.classList.add('form-view-transition', 'form-view-pop-in', 'view-transition-lock');
+
+    viewTransitionTimer = setTimeout(() => {
+        dailyView.style.display = 'none';
+        dailyNavigationFooter.style.display = 'none';
+        formView.classList.remove('form-view-transition', 'form-view-pop-in', 'view-transition-lock');
+        viewTransitionTimer = null;
+    }, viewTransitionDuration);
+}
+
+function showDailyFromFormWithPopOut() {
+    clearViewTransition();
+
+    dailyView.style.display = 'block';
+    dailyNavigationFooter.style.display = 'flex';
+    formView.classList.add('form-view-transition', 'form-view-pop-out', 'view-transition-lock');
+    dailyView.classList.add('daily-view-transition', 'daily-view-pop-in', 'view-transition-lock');
+    dailyNavigationFooter.classList.add('daily-footer-pop-in', 'view-transition-lock');
+
+    viewTransitionTimer = setTimeout(() => {
+        formView.style.display = 'none';
+        formView.classList.remove('form-view-transition', 'form-view-pop-out', 'view-transition-lock');
+        dailyView.classList.remove('daily-view-transition', 'daily-view-pop-in', 'view-transition-lock');
+        dailyNavigationFooter.classList.remove('daily-footer-pop-in', 'view-transition-lock');
+        viewTransitionTimer = null;
+    }, viewTransitionDuration);
+}
+
 function saveAppointments() {
     saveLocalCache();
 }
@@ -210,18 +290,14 @@ document.addEventListener('click', (event) => {
 
 
 dailyBackBtn.addEventListener('click', () => {
-    dailyView.style.display = 'none';
-    calendarView.style.display = 'flex';
-    dailyNavigationFooter.style.display = 'none';
+    showCalendarWithPopOut();
 });
 
 
 
 
 backBtn.addEventListener('click', () => {
-    formView.style.display = 'none';
-    dailyView.style.display = 'block';
-    dailyNavigationFooter.style.display = 'flex';
+    showDailyFromFormWithPopOut();
 });
 
 
@@ -344,14 +420,11 @@ function openDay(dateString) {
     }
 
 
-    calendarView.style.display = 'none';
-    dailyView.style.display = 'block';
-    dailyNavigationFooter.style.display = 'flex';
-
-
     renderDailyAppointments();
 
     resetDailyScroll();
+
+    showDailyViewWithPopIn();
 
 
     if (dailyViewContent) {
@@ -367,10 +440,8 @@ function openNewAppointmentForm(date, time) {
     document.getElementById('appt-time').value = time;
     formTitle.innerText = 'New Appointment';
 
-    dailyView.style.display = 'none';
-    dailyNavigationFooter.style.display = 'none';
-    formView.style.display = 'block';
     window.scrollTo(0, 0);
+    showFormWithPopIn();
 }
 
 
@@ -412,12 +483,10 @@ appointmentForm.addEventListener('submit', async function (event) {
 
     saveAppointments();
     appointmentForm.reset();
-    formView.style.display = 'none';
-    dailyView.style.display = 'block';
-    dailyNavigationFooter.style.display = 'flex';
     renderDailyAppointments();
     renderCalendar();
     resetDailyScroll();
+    showDailyFromFormWithPopOut();
 });
 
 function renderDailyAppointments() {

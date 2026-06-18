@@ -67,6 +67,9 @@ body {
     color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
     line-height: 1.5;
     font-size: 18px;
 }
@@ -125,11 +128,12 @@ button {
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    transition: all 0.15s ease;
+    will-change: transform;
+    transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 button:active {
-    transform: scale(0.97);
+    transform: scale(0.96);
 }
 
 #save-btn {
@@ -200,7 +204,7 @@ button:active {
 }
 
 .settings-menu-item:active {
-    transform: none;
+    transform: scale(0.98);
 }
 
 .delete-all-btn {
@@ -313,6 +317,10 @@ main {
     gap: 3px;
     transition: all 0.12s ease;
     color: var(--text-primary);
+}
+
+.calendar-day:active {
+    transform: scale(0.96);
 }
 
 .calendar-day:hover {
@@ -440,7 +448,7 @@ main {
             rgba(0, 0, 0, 0.7) 59px,
             rgba(0, 0, 0, 0.7) 60px);
     background-size: 100% 60px;
-    background-clip: padding-box;
+    background-clip: border-box;
 }
 
 .time-label {
@@ -675,7 +683,7 @@ form {
 
 .datetime-row {
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     width: 100%;
     min-width: 0;
@@ -692,13 +700,6 @@ form {
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;
-}
-
-@media (max-width: 430px) {
-    .datetime-row {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 0;
-    }
 }
 
 label {
@@ -719,6 +720,9 @@ textarea {
     font-size: 18px;
     background: var(--surface);
     color: var(--text-primary);
+    -webkit-touch-callout: default;
+    -webkit-user-select: text;
+    user-select: text;
     transition: border-color 0.15s ease;
 }
 
@@ -766,6 +770,11 @@ textarea {
     flex: 1 1 28%;
     text-align: center;
     transition: all 0.15s ease;
+}
+
+.service-group label:active,
+.people-group label:active {
+    transform: scale(0.96);
 }
 
 #srv-haircut+label {
@@ -1006,6 +1015,118 @@ textarea {
     animation: slideInLeft 0.18s ease-out;
 }
 
+@keyframes dailyViewPopIn {
+    from {
+        transform: translateY(10px) scale(0.975);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes dailyViewPopOut {
+    from {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+
+    to {
+        transform: translateY(10px) scale(0.975);
+        opacity: 0;
+    }
+}
+
+@keyframes calendarViewPopIn {
+    from {
+        transform: scale(0.985);
+        opacity: 0.65;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes dailyFooterPopIn {
+    from {
+        transform: translateY(14px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes dailyFooterPopOut {
+    from {
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    to {
+        transform: translateY(14px);
+        opacity: 0;
+    }
+}
+
+.daily-view-transition {
+    position: fixed !important;
+    inset: 0;
+    width: 100%;
+    z-index: 900;
+    background: var(--bg);
+}
+
+.form-view-transition {
+    position: fixed !important;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    z-index: 1100;
+    background: var(--bg);
+    -webkit-overflow-scrolling: touch;
+}
+
+.daily-view-pop-in {
+    animation: dailyViewPopIn 170ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.daily-view-pop-out {
+    animation: dailyViewPopOut 150ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.form-view-pop-in {
+    animation: dailyViewPopIn 170ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.form-view-pop-out {
+    animation: dailyViewPopOut 150ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.calendar-view-pop-in {
+    animation: calendarViewPopIn 170ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.daily-footer-pop-in {
+    animation: dailyFooterPopIn 170ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.daily-footer-pop-out {
+    animation: dailyFooterPopOut 150ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.view-transition-lock {
+    pointer-events: none;
+}
+
 /* Daily view day-change slide */
 @keyframes dailySlideLeft {
     from {
@@ -1057,6 +1178,18 @@ textarea {
 
 #daily-title.day-change-animate {
     animation: dayChange 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .daily-view-pop-in,
+    .daily-view-pop-out,
+    .form-view-pop-in,
+    .form-view-pop-out,
+    .calendar-view-pop-in,
+    .daily-footer-pop-in,
+    .daily-footer-pop-out {
+        animation-duration: 1ms;
+    }
 }
 
 .duration-group label,

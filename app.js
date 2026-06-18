@@ -706,7 +706,6 @@ function renderDailyAppointments() {
 
         timelineHTML += `
             <button type="button" class="visual-block ${colorClass}${pastClass}" data-appointment-id="${escapeAttribute(String(appt.id))}" style="top: ${topPx}px; height: ${heightPx}px;" onclick="viewAppointmentDetails(this.dataset.appointmentId)">
-                <div class="visual-block-time">${formatAppointmentTime(appt.time)}</div>
                 <div class="visual-block-title"><strong>${appt.clientName}</strong></div>
                 <div class="visual-block-meta">${appt.services.join(', ')}</div>
             </button>
@@ -716,6 +715,35 @@ function renderDailyAppointments() {
     timelineHTML += `</div>`;
 
     dailyListContainer.innerHTML = timelineHTML;
+    autoShrinkVisualBlockText();
+}
+
+function autoShrinkVisualBlockText() {
+    // Defer until after the daily view is made visible (display:block),
+    // otherwise clientWidth is 0 and everything shrinks to min size.
+    setTimeout(() => {
+        const blocks = dailyListContainer.querySelectorAll('.visual-block');
+        blocks.forEach(block => {
+            const title = block.querySelector('.visual-block-title');
+            const meta = block.querySelector('.visual-block-meta');
+            const availableWidth = block.clientWidth - 21; // padding + border
+            if (availableWidth <= 0) return;
+
+            [title, meta].forEach(el => {
+                if (!el) return;
+                // Reset to default size first
+                el.style.fontSize = '';
+                // Check if content overflows
+                if (el.scrollWidth > availableWidth) {
+                    const defaultSize = el === title ? 25 : 17;
+                    const minSize = el === title ? 12 : 10;
+                    const ratio = availableWidth / el.scrollWidth;
+                    const newSize = Math.max(minSize, Math.floor(defaultSize * ratio));
+                    el.style.fontSize = newSize + 'px';
+                }
+            });
+        });
+    }, 0);
 }
 
 function closeDetailsPopup() {

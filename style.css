@@ -425,7 +425,7 @@ main {
     position: relative;
     width: 100%;
     min-height: 70px;
-    padding: 12px 92px 12px 14px;
+    padding: 12px 72px 12px 14px;
     background-color: var(--color-haircut-bg);
     color: var(--text-primary);
     border-left: 5px solid var(--color-haircut);
@@ -579,13 +579,13 @@ main {
 .top-hour-label {
     font-weight: 800;
     color: var(--text-primary);
-    font-size: 22px;
+    font-size: 24px;
 }
 
 .interval-label {
     color: var(--text-secondary);
-    font-size: 21px;
-    font-weight: 500;
+    font-size: 23px;
+    font-weight: 600;
 }
 
 .time-label.clickable {
@@ -618,7 +618,7 @@ main {
 /* ─── Visual Blocks (Appointment Cards on Timeline) ─── */
 .visual-block {
     position: absolute;
-    left: 30px;
+    left: 40px;
     right: 6px;
     background-color: var(--color-haircut-bg);
     appearance: none;
@@ -660,8 +660,6 @@ main {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    padding-right: 55px;
-    box-sizing: border-box;
 }
 
 .visual-block-meta {
@@ -673,8 +671,15 @@ main {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    padding-right: 55px;
-    box-sizing: border-box;
+}
+
+/* Daily timeline overrides — no time badge, bigger text */
+.visual-block .visual-block-title {
+    font-size: 25px;
+}
+
+.visual-block .visual-block-meta {
+    font-size: 17px;
 }
 
 .visual-block-time {

@@ -109,6 +109,20 @@ function showAppViews() {
     formView.style.display = 'none';
 }
 
+function resetDailyScroll() {
+    if (!dailyViewContent) return;
+
+    dailyViewContent.scrollTop = 0;
+
+    if (typeof dailyViewContent.scrollTo === 'function') {
+        dailyViewContent.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+
+    requestAnimationFrame(() => {
+        dailyViewContent.scrollTop = 0;
+    });
+}
+
 function saveAppointments() {
     saveLocalCache();
 }
@@ -337,10 +351,7 @@ function openDay(dateString) {
 
     renderDailyAppointments();
 
-    // The daily view has its own scroll container, so we must reset its scrollTop
-    if (dailyViewContent) {
-        dailyViewContent.scrollTop = 0;
-    }
+    resetDailyScroll();
 
 
     if (dailyViewContent) {
@@ -406,6 +417,7 @@ appointmentForm.addEventListener('submit', async function (event) {
     dailyNavigationFooter.style.display = 'flex';
     renderDailyAppointments();
     renderCalendar();
+    resetDailyScroll();
 });
 
 function renderDailyAppointments() {
@@ -635,7 +647,7 @@ function changeDailyViewDay(direction) {
     dailyListContainer.addEventListener('animationend', slideHandler);
 
 
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    resetDailyScroll();
 
 
     if (dailyViewContent) {

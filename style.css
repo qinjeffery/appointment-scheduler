@@ -54,9 +54,11 @@
 
 html,
 body {
+    width: 100%;
     min-height: 100%;
     margin: 0;
     padding: 0;
+    overflow-x: hidden;
 }
 
 body {
@@ -121,6 +123,8 @@ button {
     font-size: 17px;
     font-weight: 600;
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
     transition: all 0.15s ease;
 }
 
@@ -390,21 +394,25 @@ main {
 
 /* ─── Daily View ─── */
 #daily-view {
-    touch-action: pan-x pan-y pinch-zoom;
+    touch-action: pan-y pinch-zoom;
     backface-visibility: hidden;
     min-height: 100vh;
+    min-height: 100dvh;
     position: relative;
     height: 100vh;
+    height: 100dvh;
     overflow: hidden;
 }
 
 #daily-view-content {
     will-change: transform;
-    touch-action: pan-x pan-y pinch-zoom;
+    touch-action: pan-y pinch-zoom;
     backface-visibility: hidden;
     position: absolute;
     inset: 0;
     overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
     -webkit-overflow-scrolling: touch;
     padding-bottom: 90px;
 }
@@ -423,6 +431,7 @@ main {
 .timeline-container {
     position: relative;
     height: 2400px;
+    touch-action: pan-y pinch-zoom;
     border-left: 72px solid transparent;
     margin-top: 12px;
     background-image: repeating-linear-gradient(to bottom,
@@ -476,6 +485,7 @@ main {
     padding: 0;
     margin: 0;
     cursor: pointer;
+    touch-action: manipulation;
     z-index: 1;
     border-radius: 6px;
 }
@@ -508,6 +518,7 @@ main {
     overflow: hidden;
     box-shadow: var(--shadow-sm);
     cursor: pointer;
+    touch-action: manipulation;
     z-index: 2;
     font: inherit;
     text-align: left;
@@ -593,6 +604,7 @@ main {
     z-index: 1000;
     padding-bottom: calc(10px + env(safe-area-inset-bottom));
     gap: 10px;
+    touch-action: manipulation;
 }
 
 .day-nav-btn {
@@ -607,6 +619,9 @@ main {
     background-color: var(--surface);
     color: var(--text-primary);
     border: 1px solid var(--border);
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 .day-nav-btn:hover {
@@ -659,21 +674,31 @@ form {
 }
 
 .datetime-row {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
     gap: 12px;
-    flex-wrap: wrap;
+    width: 100%;
+    min-width: 0;
 }
 
 .datetime-field {
-    flex: 1 1 0;
     min-width: 0;
     display: flex;
     flex-direction: column;
 }
 
 .datetime-field input {
+    min-width: 0;
     width: 100%;
+    max-width: 100%;
     box-sizing: border-box;
+}
+
+@media (max-width: 430px) {
+    .datetime-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
 }
 
 label {

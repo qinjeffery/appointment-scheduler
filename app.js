@@ -430,7 +430,7 @@ function renderDailyAppointments() {
         const ariaTimeLabel = minute === 0 ? `${displayHour} ${amPm}` : `${displayHour}:${displayMinute} ${amPm}`;
 
         const labelClass = minute === 0 ? 'time-label top-hour-label' : 'time-label interval-label';
-        timelineHTML += `<div class="${labelClass}" style="top: ${topPosition}px">${timeLabel}</div>`;
+        timelineHTML += `<div class="${labelClass}" style="top: ${topPosition + 30}px">${timeLabel}</div>`;
 
         if (slotIndex < slotCount) {
             const slotHour = hour;

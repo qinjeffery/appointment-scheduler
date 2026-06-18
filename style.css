@@ -396,6 +396,13 @@ main {
 
 .upcoming-day {
     margin-top: 18px;
+    padding-bottom: 18px;
+    border-bottom: 2px solid rgba(0, 0, 0, 0.225);
+}
+
+.upcoming-day:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
 }
 
 .upcoming-today-empty {
@@ -451,7 +458,7 @@ main {
 .upcoming-appointment-card .visual-block-time {
     top: 50%;
     transform: translateY(-50%);
-    font-size: 27px;
+    font-size: 30px;
 }
 
 .upcoming-appointment-card.block-haircut {
@@ -598,7 +605,7 @@ main {
 
 .timeline-slot {
     position: absolute;
-    left: 30px;
+    left: -45px;
     right: 0;
     height: 60px;
     background: transparent;
@@ -612,7 +619,7 @@ main {
 }
 
 .timeline-slot:hover {
-    background: var(--accent-light);
+    background: #00000015;
 }
 
 /* ─── Visual Blocks (Appointment Cards on Timeline) ─── */
@@ -675,11 +682,11 @@ main {
 
 /* Daily timeline overrides — no time badge, bigger text */
 .visual-block .visual-block-title {
-    font-size: 25px;
+    font-size: 22px;
 }
 
 .visual-block .visual-block-meta {
-    font-size: 17px;
+    font-size: 15px;
 }
 
 .visual-block-time {
@@ -861,8 +868,8 @@ form {
 label {
     margin-top: 18px;
     margin-bottom: 6px;
-    font-weight: 600;
-    font-size: 16px;
+    font-weight: 800;
+    font-size: 20px;
     color: var(--text-secondary);
     letter-spacing: 0.01em;
 }
@@ -918,9 +925,9 @@ textarea {
 
 .service-group label {
     margin: 0;
-    padding: 12px 8px;
+    padding: 8px 0;
     border-radius: var(--radius-sm);
-    font-size: 17px;
+    font-size: 25px;
     font-weight: 600;
     cursor: pointer;
     flex: 1 1 28%;
@@ -1003,12 +1010,12 @@ textarea {
 
 .people-group label {
     margin: 0;
-    padding: 12px 8px;
+    padding: 8px 0px;
     background-color: var(--surface);
     color: var(--accent);
     border: 2px solid var(--accent);
     border-radius: var(--radius-sm);
-    font-size: 17px;
+    font-size: 25px;
     font-weight: 600;
     cursor: pointer;
     flex: 1 1 15%;

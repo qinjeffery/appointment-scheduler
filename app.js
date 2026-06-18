@@ -133,7 +133,7 @@ function clearViewTransition() {
         viewTransitionTimer = null;
     }
 
-    calendarView.classList.remove('calendar-view-pop-in', 'view-transition-lock');
+    calendarView.classList.remove('calendar-view-pop-in', 'view-transition-lock', 'slide-in-right', 'slide-in-left');
     dailyView.classList.remove('daily-view-transition', 'daily-view-pop-in', 'daily-view-pop-out', 'view-transition-lock');
     dailyNavigationFooter.classList.remove('daily-footer-pop-in', 'daily-footer-pop-out', 'view-transition-lock');
     formView.classList.remove('form-view-transition', 'form-view-pop-in', 'form-view-pop-out', 'view-transition-lock');
@@ -735,7 +735,7 @@ function autoShrinkVisualBlockText() {
                 el.style.fontSize = '';
                 // Check if content overflows
                 if (el.scrollWidth > availableWidth) {
-                    const defaultSize = el === title ? 25 : 17;
+                    const defaultSize = el === title ? 22 : 15;
                     const minSize = el === title ? 12 : 10;
                     const ratio = availableWidth / el.scrollWidth;
                     const newSize = Math.max(minSize, Math.floor(defaultSize * ratio));
@@ -832,12 +832,13 @@ function changeMonth(direction) {
 
     void calendarContainer.offsetWidth;
 
-
-    if (direction === 1) {
-        calendarContainer.classList.add('slide-in-right');
-    } else {
-        calendarContainer.classList.add('slide-in-left');
-    }
+    const slideClass = direction === 1 ? 'slide-in-right' : 'slide-in-left';
+    calendarContainer.classList.add(slideClass);
+    const onSlideEnd = () => {
+        calendarContainer.classList.remove(slideClass);
+        calendarContainer.removeEventListener('animationend', onSlideEnd);
+    };
+    calendarContainer.addEventListener('animationend', onSlideEnd);
 
 
 

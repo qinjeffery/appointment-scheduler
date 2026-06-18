@@ -165,6 +165,14 @@ button:active {
     padding: 0;
 }
 
+.settings-gear-btn svg {
+    transition: transform 0.3s ease;
+}
+
+.settings-gear-btn:hover svg {
+    transform: rotate(45deg);
+}
+
 .settings-gear-btn:hover {
     background-color: var(--surface-alt);
 }
@@ -545,7 +553,7 @@ main {
     position: relative;
     height: 2400px;
     touch-action: pan-y pinch-zoom;
-    border-left: 72px solid transparent;
+    border-left: 44px solid transparent;
     margin-top: 12px;
     background-image: repeating-linear-gradient(to bottom,
             transparent,
@@ -558,9 +566,9 @@ main {
 
 .time-label {
     position: absolute;
-    left: -72px;
-    width: 64px;
-    text-align: right;
+    left: -44px;
+    width: 40px;
+    text-align: left;
     font-size: 16px;
     color: var(--text-muted);
     transform: translateY(-50%);
@@ -610,7 +618,7 @@ main {
 /* ─── Visual Blocks (Appointment Cards on Timeline) ─── */
 .visual-block {
     position: absolute;
-    left: 6px;
+    left: 30px;
     right: 6px;
     background-color: var(--color-haircut-bg);
     appearance: none;
@@ -674,9 +682,20 @@ main {
     top: 50%;
     right: 8px;
     transform: translateY(-50%);
-    font-size: 15px;
+    font-size: 20px;
     font-weight: 700;
     color: var(--text-secondary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.1;
+}
+
+.visual-block-ampm {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
 }
 
 .visual-block strong {

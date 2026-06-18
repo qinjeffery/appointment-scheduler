@@ -520,7 +520,7 @@ function formatAppointmentTime(timeString) {
     const minute = parseInt(minuteString, 10);
     const amPm = hour >= 12 ? 'PM' : 'AM';
     hour = hour % 12 === 0 ? 12 : hour % 12;
-    return `${hour}${minute === 0 ? '' : `:${String(minute).padStart(2, '0')}`}${amPm}`;
+    return `${hour}${minute === 0 ? '' : `:${String(minute).padStart(2, '0')}`}<span class="visual-block-ampm">${amPm}</span>`;
 }
 
 function escapeHtml(value) {
@@ -604,7 +604,7 @@ function openNewAppointmentForm(date, time) {
 
     document.getElementById('appt-date').value = date;
     document.getElementById('appt-time').value = time;
-    formTitle.innerText = 'New Appointment';
+    formTitle.innerText = '新 预 约';
 
     window.scrollTo(0, 0);
     showFormWithPopIn();

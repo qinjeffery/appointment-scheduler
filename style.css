@@ -451,7 +451,7 @@ main {
 .upcoming-appointment-card .visual-block-time {
     top: 50%;
     transform: translateY(-50%);
-    font-size: 22px;
+    font-size: 27px;
 }
 
 .upcoming-appointment-card.block-haircut {
@@ -584,7 +584,7 @@ main {
 
 .interval-label {
     color: var(--text-secondary);
-    font-size: 20px;
+    font-size: 21px;
     font-weight: 500;
 }
 
@@ -598,7 +598,7 @@ main {
 
 .timeline-slot {
     position: absolute;
-    left: 0;
+    left: 30px;
     right: 0;
     height: 60px;
     background: transparent;
@@ -654,7 +654,7 @@ main {
     width: 100%;
     font-weight: 700;
     margin-bottom: 0;
-    font-size: 15px;
+    font-size: 20px;
     line-height: 1.25;
     color: var(--text-primary);
     white-space: nowrap;
@@ -666,7 +666,7 @@ main {
 
 .visual-block-meta {
     width: 100%;
-    font-size: 13px;
+    font-size: 15px;
     line-height: 1.25;
     color: var(--text-secondary);
     margin-top: 0;
@@ -682,7 +682,7 @@ main {
     top: 50%;
     right: 8px;
     transform: translateY(-50%);
-    font-size: 20px;
+    font-size: 27px;
     font-weight: 700;
     color: var(--text-secondary);
     display: flex;

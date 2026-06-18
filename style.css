@@ -397,7 +397,7 @@ main {
 .upcoming-day {
     margin-top: 18px;
     padding-bottom: 18px;
-    border-bottom: 2px solid rgba(0, 0, 0, 0.225);
+    border-bottom: 1.5px solid rgba(0, 0, 0, 0.1);
 }
 
 .upcoming-day:last-child {

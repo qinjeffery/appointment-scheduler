@@ -428,9 +428,10 @@ main {
     background-image: repeating-linear-gradient(to bottom,
             transparent,
             transparent 59px,
-            var(--border-light) 59px,
-            var(--border-light) 60px);
+            rgba(0, 0, 0, 0.7) 59px,
+            rgba(0, 0, 0, 0.7) 60px);
     background-size: 100% 60px;
+    background-clip: padding-box;
 }
 
 .time-label {

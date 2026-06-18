@@ -211,6 +211,12 @@ button:active {
     color: var(--danger) !important;
 }
 
+.delete-all-confirm {
+    background-color: var(--danger) !important;
+    color: white !important;
+    font-weight: 700;
+}
+
 .header-actions {
     position: relative;
     display: flex;
@@ -467,9 +473,9 @@ main {
 
 .upcoming-empty {
     margin: 0;
-    padding: 18px 0;
+    padding: 0 0 18px 0;
     color: var(--text-muted);
-    font-size: 16px;
+    font-size: 40px;
     font-weight: 600;
 }
 
@@ -616,12 +622,12 @@ main {
     box-sizing: border-box;
     background-clip: padding-box;
     border-radius: var(--radius-sm);
-    padding: 4px 14px;
+    padding: 3px 10px 3px 8px;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
-    gap: 2px;
+    gap: 1px;
     overflow: hidden;
     box-shadow: var(--shadow-sm);
     cursor: pointer;
@@ -640,22 +646,35 @@ main {
     width: 100%;
     font-weight: 700;
     margin-bottom: 0;
-    font-size: 17px;
+    font-size: 15px;
+    line-height: 1.25;
     color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-right: 55px;
+    box-sizing: border-box;
 }
 
 .visual-block-meta {
     width: 100%;
-    font-size: 17px;
+    font-size: 13px;
+    line-height: 1.25;
     color: var(--text-secondary);
     margin-top: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-right: 55px;
+    box-sizing: border-box;
 }
 
 .visual-block-time {
     position: absolute;
-    top: 6px;
-    right: 10px;
-    font-size: 26px;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    font-size: 15px;
     font-weight: 700;
     color: var(--text-secondary);
 }
@@ -1320,6 +1339,7 @@ textarea {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     .daily-view-pop-in,
     .daily-view-pop-out,
     .form-view-pop-in,

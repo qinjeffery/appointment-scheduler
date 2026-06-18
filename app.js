@@ -267,15 +267,39 @@ exportMenuBtn.addEventListener('click', () => {
     exportAppointments();
 });
 
-deleteAllBtn.addEventListener('click', () => {
+let deleteAllPrimed = false;
+let deleteAllResetTimer = null;
+
+deleteAllBtn.addEventListener('click', (event) => {
+    event.stopPropagation();
+
+    if (!deleteAllPrimed) {
+        // First tap: prime the button
+        deleteAllPrimed = true;
+        deleteAllBtn.textContent = 'Tap again to confirm';
+        deleteAllBtn.classList.add('delete-all-confirm');
+
+        // Auto-reset after 3 seconds
+        deleteAllResetTimer = setTimeout(() => {
+            deleteAllPrimed = false;
+            deleteAllBtn.textContent = 'Delete all';
+            deleteAllBtn.classList.remove('delete-all-confirm');
+        }, 3000);
+        return;
+    }
+
+    // Second tap: actually delete
+    clearTimeout(deleteAllResetTimer);
+    deleteAllPrimed = false;
+    deleteAllBtn.textContent = 'Delete all';
+    deleteAllBtn.classList.remove('delete-all-confirm');
     settingsMenu.classList.add('hidden');
-    if (confirm('Delete all appointments from this device?')) {
-        appointments = [];
-        saveAppointments();
-        renderCalendar();
-        if (currentSelectedDate) {
-            renderDailyAppointments();
-        }
+
+    appointments = [];
+    saveAppointments();
+    renderCalendar();
+    if (currentSelectedDate) {
+        renderDailyAppointments();
     }
 });
 

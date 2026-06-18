@@ -32,8 +32,8 @@
     /* Service colors */
     --color-haircut: var(--accent);
     --color-haircut-bg: var(--accent-light);
-    --color-color: #9333ea;
-    --color-color-bg: #f5edff;
+    --color-color: #db2777;
+    --color-color-bg: #fdf2f8;
     --color-perm: #dc3545;
     --color-perm-bg: #fff0f0;
     --color-shampoo: #12a150;
@@ -246,7 +246,7 @@ main {
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     padding: 16px;
 }
 
@@ -372,6 +372,105 @@ main {
 
 .calendar-day.today .dot.half {
     background: linear-gradient(90deg, rgba(255, 255, 255, 0.85) 50%, transparent 50%);
+}
+
+/* ─── Upcoming Appointments ─── */
+.upcoming-section {
+    margin-top: 24px;
+    padding-bottom: 24px;
+}
+
+.upcoming-day {
+    margin-top: 18px;
+}
+
+.upcoming-today-empty {
+    margin: 0 0 14px;
+    color: var(--text-muted);
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: 0;
+}
+
+.upcoming-day-heading {
+    margin: 0 0 12px;
+    font-size: 48px;
+    font-weight: 800;
+    color: black;
+    letter-spacing: 0;
+    line-height: 1.05;
+}
+
+.upcoming-card-list {
+    display: grid;
+    gap: 10px;
+}
+
+.upcoming-appointment-card {
+    position: relative;
+    width: 100%;
+    min-height: 70px;
+    padding: 12px 92px 12px 14px;
+    background-color: var(--color-haircut-bg);
+    color: var(--text-primary);
+    border-left: 5px solid var(--color-haircut);
+    border-top: none;
+    border-right: none;
+    border-bottom: 2px solid transparent;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+    font: inherit;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    overflow: hidden;
+}
+
+.upcoming-appointment-card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.upcoming-appointment-card .visual-block-time {
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 22px;
+}
+
+.upcoming-appointment-card.block-haircut {
+    background-color: var(--color-haircut-bg);
+    border-left-color: var(--color-haircut);
+}
+
+.upcoming-appointment-card.block-color {
+    background-color: var(--color-color-bg);
+    border-left-color: var(--color-color);
+}
+
+.upcoming-appointment-card.block-perm {
+    background-color: var(--color-perm-bg);
+    border-left-color: var(--color-perm);
+}
+
+.upcoming-appointment-card.block-shampoo {
+    background-color: var(--color-shampoo-bg);
+    border-left-color: var(--color-shampoo);
+}
+
+.upcoming-appointment-card.block-styling {
+    background-color: var(--color-styling-bg);
+    border-left-color: var(--color-styling);
+}
+
+.upcoming-empty {
+    margin: 0;
+    padding: 18px 0;
+    color: var(--text-muted);
+    font-size: 16px;
+    font-weight: 600;
 }
 
 /* ─── Day Dots ─── */
@@ -547,7 +646,7 @@ main {
 
 .visual-block-meta {
     width: 100%;
-    font-size: 14px;
+    font-size: 17px;
     color: var(--text-secondary);
     margin-top: 0;
 }
@@ -589,6 +688,20 @@ main {
 .visual-block.block-styling {
     background-color: var(--color-styling-bg);
     border-left-color: var(--color-styling);
+}
+
+.visual-block.visual-block-past {
+    background-color: #ececf0;
+    border-left-color: #a7a7b4;
+    box-shadow: none;
+    opacity: 0.72;
+}
+
+.visual-block.visual-block-past .visual-block-title,
+.visual-block.visual-block-past .visual-block-title strong,
+.visual-block.visual-block-past .visual-block-time,
+.visual-block.visual-block-past .visual-block-meta {
+    color: #6f6f7d;
 }
 
 /* ─── Daily Navigation Footer ─── */
@@ -887,10 +1000,36 @@ textarea {
 .details-popup-card {
     width: min(460px, 100%);
     background: var(--surface);
+    border-left: 6px solid transparent;
     border-radius: var(--radius-xl);
     padding: 28px;
     box-shadow: var(--shadow-xl);
     animation: popIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.details-popup-card.block-haircut {
+    background-color: var(--color-haircut-bg);
+    border-left-color: var(--color-haircut);
+}
+
+.details-popup-card.block-color {
+    background-color: var(--color-color-bg);
+    border-left-color: var(--color-color);
+}
+
+.details-popup-card.block-perm {
+    background-color: var(--color-perm-bg);
+    border-left-color: var(--color-perm);
+}
+
+.details-popup-card.block-shampoo {
+    background-color: var(--color-shampoo-bg);
+    border-left-color: var(--color-shampoo);
+}
+
+.details-popup-card.block-styling {
+    background-color: var(--color-styling-bg);
+    border-left-color: var(--color-styling);
 }
 
 .details-popup-content {

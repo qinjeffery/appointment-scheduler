@@ -50,19 +50,21 @@ function getAppointmentColorClass(appt) {
     return 'block-haircut';
 }
 
-function getAppointmentBackgroundColor(colorClass) {
-    switch (colorClass) {
-        case 'block-color':
-            return '#f5edff';
-        case 'block-perm':
-            return '#fff0f0';
-        case 'block-styling':
-            return '#fff4e6';
-        case 'block-shampoo':
-            return '#edfcf2';
-        default:
-            return '#ededfa';
-    }
+function getAppointmentById(id) {
+    return appointments.find(appt => String(appt.id) === String(id));
+}
+
+function getAppointmentDateTime(appt) {
+    if (!appt.date || !appt.time) return null;
+
+    const [year, month, day] = appt.date.split('-').map(Number);
+    const [hour, minute] = appt.time.split(':').map(Number);
+    return new Date(year, month - 1, day, hour, minute, 0, 0);
+}
+
+function isPastAppointment(appt, now = new Date()) {
+    const appointmentDateTime = getAppointmentDateTime(appt);
+    return appointmentDateTime ? appointmentDateTime < now : false;
 }
 
 function getLocalStorageKey() {
@@ -137,7 +139,7 @@ function clearViewTransition() {
     formView.classList.remove('form-view-transition', 'form-view-pop-in', 'form-view-pop-out', 'view-transition-lock');
 }
 
-function showDailyViewWithPopIn() {
+function showDailyViewWithPopIn(onComplete) {
     clearViewTransition();
 
     dailyView.style.display = 'block';
@@ -150,6 +152,9 @@ function showDailyViewWithPopIn() {
         dailyView.classList.remove('daily-view-transition', 'daily-view-pop-in', 'view-transition-lock');
         dailyNavigationFooter.classList.remove('daily-footer-pop-in', 'view-transition-lock');
         viewTransitionTimer = null;
+        if (typeof onComplete === 'function') {
+            onComplete();
+        }
     }, viewTransitionDuration);
 }
 
@@ -288,6 +293,13 @@ document.addEventListener('click', (event) => {
     }
 });
 
+calendarContainer.addEventListener('click', (event) => {
+    const upcomingCard = event.target.closest('.upcoming-appointment-card');
+    if (!upcomingCard || !calendarContainer.contains(upcomingCard)) return;
+
+    openUpcomingAppointment(upcomingCard.dataset.appointmentId);
+});
+
 
 dailyBackBtn.addEventListener('click', () => {
     showCalendarWithPopOut();
@@ -374,7 +386,67 @@ function renderCalendar() {
     }
 
     calendarHTML += `</div>`;
+    calendarHTML += renderUpcomingAppointments();
     calendarContainer.innerHTML = calendarHTML;
+}
+
+function renderUpcomingAppointments() {
+    const now = new Date();
+    const todayString = formatDate(now);
+    const upcomingAppointments = appointments
+        .filter(appt => !isPastAppointment(appt, now))
+        .sort((a, b) => {
+            const dateCompare = a.date.localeCompare(b.date);
+            if (dateCompare !== 0) return dateCompare;
+            return a.time.localeCompare(b.time);
+        });
+
+    let upcomingHTML = `
+        <section class="upcoming-section">
+    `;
+
+    if (upcomingAppointments.length === 0) {
+        return `${upcomingHTML}<p class="upcoming-empty">没有即将到来的预约</p></section>`;
+    }
+
+    if (!upcomingAppointments.some(appt => appt.date === todayString)) {
+        upcomingHTML += `<p class="upcoming-today-empty">今天没有更多预约</p>`;
+    }
+
+    const appointmentsByDate = new Map();
+    upcomingAppointments.forEach(appt => {
+        if (!appointmentsByDate.has(appt.date)) {
+            appointmentsByDate.set(appt.date, []);
+        }
+        appointmentsByDate.get(appt.date).push(appt);
+    });
+
+    appointmentsByDate.forEach((dayAppointments, dateString) => {
+        upcomingHTML += `
+            <section class="upcoming-day">
+                <h4 class="upcoming-day-heading">${getChineseUpcomingHeading(dateString)}</h4>
+                <div class="upcoming-card-list">
+        `;
+
+        dayAppointments.forEach(appt => {
+            const colorClass = getAppointmentColorClass(appt);
+            upcomingHTML += `
+                <button type="button" class="upcoming-appointment-card ${colorClass}" data-appointment-id="${escapeAttribute(String(appt.id))}">
+                    <div class="visual-block-time">${formatAppointmentTime(appt.time)}</div>
+                    <div class="visual-block-title"><strong>${escapeHtml(appt.clientName)}</strong></div>
+                    <div class="visual-block-meta">${escapeHtml(appt.services.join(', '))}</div>
+                </button>
+            `;
+        });
+
+        upcomingHTML += `
+                </div>
+            </section>
+        `;
+    });
+
+    upcomingHTML += `</section>`;
+    return upcomingHTML;
 }
 
 function renderDayDots(dateString) {
@@ -399,8 +471,48 @@ function formatDate(date) {
     return `${year}-${month}-${day}`;
 }
 
+function getChineseUpcomingHeading(dateString) {
+    const today = new Date();
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+    const date = new Date(dateString + 'T00:00:00');
+    const dateLabel = `${date.getMonth() + 1}月${date.getDate()}日`;
 
-function openDay(dateString) {
+    if (dateString === formatDate(today)) {
+        return '今天';
+    }
+
+    if (dateString === formatDate(tomorrow)) {
+        return `明天 ${dateLabel}`;
+    }
+
+    const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+    return `${weekdays[date.getDay()]} ${dateLabel}`;
+}
+
+function formatAppointmentTime(timeString) {
+    const [hourString, minuteString] = timeString.split(':');
+    let hour = parseInt(hourString, 10);
+    const minute = parseInt(minuteString, 10);
+    const amPm = hour >= 12 ? 'PM' : 'AM';
+    hour = hour % 12 === 0 ? 12 : hour % 12;
+    return `${hour}${minute === 0 ? '' : `:${String(minute).padStart(2, '0')}`}${amPm}`;
+}
+
+function escapeHtml(value) {
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function escapeAttribute(value) {
+    return escapeHtml(value);
+}
+
+function openDay(dateString, appointmentIdToCenter) {
     const selectedDate = new Date(dateString + 'T00:00:00');
     currentSelectedDate = dateString;
     currentDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
@@ -424,13 +536,43 @@ function openDay(dateString) {
 
     resetDailyScroll();
 
-    showDailyViewWithPopIn();
+    showDailyViewWithPopIn(() => {
+        if (appointmentIdToCenter) {
+            centerAppointmentInDailyView(appointmentIdToCenter);
+        }
+    });
 
 
     if (dailyViewContent) {
         dailyViewContent.style.transition = '';
         dailyViewContent.style.transform = '';
     }
+}
+
+function openUpcomingAppointment(appointmentId) {
+    const appt = getAppointmentById(appointmentId);
+    if (!appt) return;
+
+    openDay(appt.date, appt.id);
+}
+
+function centerAppointmentInDailyView(appointmentId) {
+    if (!dailyViewContent) return;
+
+    requestAnimationFrame(() => {
+        const appointmentCard = Array.from(dailyListContainer.querySelectorAll('[data-appointment-id]'))
+            .find(card => card.dataset.appointmentId === String(appointmentId));
+        if (!appointmentCard) return;
+
+        const containerRect = dailyViewContent.getBoundingClientRect();
+        const cardRect = appointmentCard.getBoundingClientRect();
+        const footerHeight = dailyNavigationFooter ? dailyNavigationFooter.offsetHeight : 0;
+        const visibleHeight = Math.max(1, dailyViewContent.clientHeight - footerHeight);
+        const cardCenter = cardRect.top - containerRect.top + dailyViewContent.scrollTop + (cardRect.height / 2);
+        const targetScrollTop = Math.max(0, cardCenter - (visibleHeight / 2));
+
+        dailyViewContent.scrollTo({ top: targetScrollTop, left: 0, behavior: 'smooth' });
+    });
 }
 
 function openNewAppointmentForm(date, time) {
@@ -535,26 +677,12 @@ function renderDailyAppointments() {
         const heightPx = apptDuration * 4;
 
 
-        let colorClass = 'block-haircut';
-
-        if (appt.services.includes('Color')) {
-            colorClass = 'block-color';
-        } else if (appt.services.includes('Perm')) {
-            colorClass = 'block-perm';
-        } else if (appt.services.includes('Styling')) {
-            colorClass = 'block-styling';
-        } else if (appt.services.includes('Shampoo')) {
-            colorClass = 'block-shampoo';
-        }
-
-        const displayHour = hour > 12 ? hour - 12 : (hour === 0 ? 12 : hour);
-        const amPm = hour >= 12 ? 'PM' : 'AM';
-        const displayMinute = min === 0 ? '' : `:${String(min).padStart(2, '0')}`;
-        const cardTimeLabel = `${displayHour}${displayMinute}${amPm}`;
+        const colorClass = getAppointmentColorClass(appt);
+        const pastClass = isPastAppointment(appt) ? ' visual-block-past' : '';
 
         timelineHTML += `
-            <button type="button" class="visual-block ${colorClass}" style="top: ${topPx}px; height: ${heightPx}px;" onclick="viewAppointmentDetails(${appt.id})">
-                <div class="visual-block-time">${cardTimeLabel}</div>
+            <button type="button" class="visual-block ${colorClass}${pastClass}" data-appointment-id="${escapeAttribute(String(appt.id))}" style="top: ${topPx}px; height: ${heightPx}px;" onclick="viewAppointmentDetails(this.dataset.appointmentId)">
+                <div class="visual-block-time">${formatAppointmentTime(appt.time)}</div>
                 <div class="visual-block-title"><strong>${appt.clientName}</strong></div>
                 <div class="visual-block-meta">${appt.services.join(', ')}</div>
             </button>
@@ -577,7 +705,7 @@ detailsPopup.addEventListener('click', (event) => {
 });
 
 function viewAppointmentDetails(id) {
-    const appt = appointments.find(a => a.id === id);
+    const appt = getAppointmentById(id);
     if (!appt) return;
 
     detailsPopupContent.innerHTML = '';
@@ -619,13 +747,13 @@ function viewAppointmentDetails(id) {
     }
 
     const colorClass = getAppointmentColorClass(appt);
-    detailsPopupCard.style.backgroundColor = getAppointmentBackgroundColor(colorClass);
-    detailsPopupCard.style.border = '1px solid rgba(0,0,0,0.06)';
+    detailsPopupCard.classList.remove('block-haircut', 'block-color', 'block-perm', 'block-shampoo', 'block-styling');
+    detailsPopupCard.classList.add(colorClass);
 
 
     detailsEditBtn.innerText = 'Delete';
     detailsEditBtn.onclick = () => {
-        appointments = appointments.filter(a => a.id !== id);
+        appointments = appointments.filter(a => String(a.id) !== String(id));
         saveAppointments();
         closeDetailsPopup();
         renderDailyAppointments();

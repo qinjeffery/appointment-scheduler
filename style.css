@@ -170,6 +170,14 @@ button:active {
     background-color: #c82333;
 }
 
+#delete-appt-btn.delete-confirm {
+    background-color: #8c1d28;
+}
+
+#delete-appt-btn.delete-confirm:hover {
+    background-color: #72161f;
+}
+
 /* ─── Settings Menu ─── */
 .settings-gear-btn {
     font-size: 22px;
@@ -568,6 +576,23 @@ main {
     font-size: 24px;
     font-weight: 800;
     letter-spacing: -0.03em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.daily-today-badge {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: normal;
+    color: var(--accent);
+    background-color: var(--accent-light);
+    padding: 3px 9px;
+    border-radius: 999px;
+    line-height: 1.2;
+    display: inline-flex;
+    align-items: center;
 }
 
 #daily-list-container {

@@ -24,6 +24,20 @@ const nextDayBtn = document.getElementById('next-day-btn');
 
 const formTitle = document.getElementById('form-title');
 const deleteApptBtn = document.getElementById('delete-appt-btn');
+let deleteApptPrimed = false;
+let deleteApptResetTimer = null;
+
+function resetDeleteApptButton() {
+    deleteApptPrimed = false;
+    if (deleteApptResetTimer) {
+        clearTimeout(deleteApptResetTimer);
+        deleteApptResetTimer = null;
+    }
+    if (deleteApptBtn) {
+        deleteApptBtn.textContent = 'Delete';
+        deleteApptBtn.classList.remove('delete-confirm');
+    }
+}
 
 let currentSelectedDate = '';
 let appointments = [];
@@ -327,6 +341,7 @@ dailyBackBtn.addEventListener('click', () => {
 
 
 backBtn.addEventListener('click', () => {
+    resetDeleteApptButton();
     showDailyFromFormWithPopOut();
 });
 
@@ -530,15 +545,20 @@ function escapeAttribute(value) {
     return escapeHtml(value);
 }
 
-function openDay(dateString, appointmentIdToCenter) {
-    const selectedDate = new Date(dateString + 'T00:00:00');
-    currentSelectedDate = dateString;
-    currentDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
+function updateDailyHeader(dateObj, dateString, animate = false) {
+    if (!dailyTitle || !dateString) return;
+    const displayDate = dateObj.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+    const isToday = (dateString === formatDate(new Date()));
 
-    const displayDate = selectedDate.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
-    dailyTitle.innerText = displayDate;
+    const targetHTML = isToday
+        ? `<span class="daily-date-text">${escapeHtml(displayDate)}</span><span class="daily-today-badge">Today</span>`
+        : `<span class="daily-date-text">${escapeHtml(displayDate)}</span>`;
 
-    if (dailyTitle) {
+    if (dailyTitle.innerHTML !== targetHTML) {
+        dailyTitle.innerHTML = targetHTML;
+    }
+
+    if (animate) {
         dailyTitle.classList.remove('day-change-animate');
         void dailyTitle.offsetWidth;
         dailyTitle.classList.add('day-change-animate');
@@ -548,7 +568,14 @@ function openDay(dateString, appointmentIdToCenter) {
         };
         dailyTitle.addEventListener('animationend', handler);
     }
+}
 
+function openDay(dateString, appointmentIdToCenter) {
+    const selectedDate = new Date(dateString + 'T00:00:00');
+    currentSelectedDate = dateString;
+    currentDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
+
+    updateDailyHeader(selectedDate, dateString, true);
 
     renderDailyAppointments();
 
@@ -628,6 +655,7 @@ function openNewAppointmentForm(date, time) {
     }
 
     formTitle.innerText = 'New Appointment';
+    resetDeleteApptButton();
     if (deleteApptBtn) {
         deleteApptBtn.style.display = 'none';
     }
@@ -670,6 +698,7 @@ function openEditAppointmentForm(id) {
     }
 
     formTitle.innerText = 'Edit Appointment';
+    resetDeleteApptButton();
     if (deleteApptBtn) {
         deleteApptBtn.style.display = 'block';
     }
@@ -704,6 +733,19 @@ if (clientNameInput) {
 
 if (deleteApptBtn) {
     deleteApptBtn.addEventListener('click', () => {
+        if (!deleteApptPrimed) {
+            deleteApptPrimed = true;
+            deleteApptBtn.textContent = 'Press again to delete';
+            deleteApptBtn.classList.add('delete-confirm');
+
+            deleteApptResetTimer = setTimeout(() => {
+                resetDeleteApptButton();
+            }, 3500);
+            return;
+        }
+
+        resetDeleteApptButton();
+
         const id = document.getElementById('appt-id').value;
         if (!id) return;
         appointments = appointments.filter(a => String(a.id) !== String(id));
@@ -721,6 +763,7 @@ if (deleteApptBtn) {
 appointmentForm.addEventListener('submit', async function (event) {
 
     event.preventDefault();
+    resetDeleteApptButton();
 
 
     const selectedServices = [];
@@ -775,6 +818,9 @@ appointmentForm.addEventListener('submit', async function (event) {
 
 function renderDailyAppointments() {
     dailyListContainer.innerHTML = '';
+    if (currentSelectedDate) {
+        updateDailyHeader(new Date(currentSelectedDate + 'T00:00:00'), currentSelectedDate, false);
+    }
 
     const todaysAppointments = appointments.filter(appt => appt.date === currentSelectedDate);
 
@@ -916,21 +962,7 @@ function changeDailyViewDay(direction) {
 
     currentSelectedDate = `${year}-${month}-${day}`;
 
-
-    const displayDate = currentDateObj.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
-    dailyTitle.innerText = displayDate;
-
-    if (dailyTitle) {
-        dailyTitle.classList.remove('day-change-animate');
-        void dailyTitle.offsetWidth;
-        dailyTitle.classList.add('day-change-animate');
-        const handler2 = () => {
-            dailyTitle.classList.remove('day-change-animate');
-            dailyTitle.removeEventListener('animationend', handler2);
-        };
-        dailyTitle.addEventListener('animationend', handler2);
-    }
-
+    updateDailyHeader(currentDateObj, currentSelectedDate, true);
 
     renderDailyAppointments();
 

@@ -151,6 +151,25 @@ button:active {
     background-color: var(--accent-hover);
 }
 
+#delete-appt-btn {
+    width: 100%;
+    margin-top: 36px;
+    padding: 18px;
+    background-color: var(--danger);
+    color: #ffffff;
+    border-radius: var(--radius-md);
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+#delete-appt-btn:hover {
+    background-color: #c82333;
+}
+
 /* ─── Settings Menu ─── */
 .settings-gear-btn {
     font-size: 22px;
@@ -581,6 +600,7 @@ main {
     transform: translateY(-50%);
     font-weight: 500;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .top-hour-label {
@@ -844,6 +864,16 @@ form {
     flex-direction: column;
 }
 
+.form-datetime-display {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-top: 4px;
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+}
+
 .datetime-row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -887,6 +917,8 @@ textarea {
     -webkit-user-select: text;
     user-select: text;
     transition: border-color 0.15s ease;
+    box-sizing: border-box;
+    width: 100%;
 }
 
 input:focus,
@@ -896,18 +928,15 @@ textarea:focus {
     box-shadow: 0 0 0 3px rgba(91, 95, 199, 0.12);
 }
 
-textarea {
-    resize: vertical;
-}
-
-.optional-group {
-    display: flex;
-    flex-direction: column;
-    margin-top: 24px;
-    padding: 4px 18px 18px;
-    background-color: var(--surface);
-    border-radius: var(--radius-md);
-    border: 1.5px solid var(--border);
+textarea#client-name {
+    resize: none;
+    line-height: 1.4;
+    min-height: 52px;
+    overflow-y: hidden;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    white-space: pre-wrap;
+    field-sizing: content;
 }
 
 /* ─── Service Toggle Chips ─── */
@@ -1028,126 +1057,7 @@ textarea {
     color: white;
 }
 
-/* ─── Details Popup ─── */
-.details-popup {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.35);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-    z-index: 1000;
-    animation: fadeIn 0.15s ease;
-}
 
-.details-popup.hidden {
-    display: none;
-}
-
-.details-popup-card {
-    width: min(460px, 100%);
-    background: var(--surface);
-    border-left: 6px solid transparent;
-    border-radius: var(--radius-xl);
-    padding: 28px;
-    box-shadow: var(--shadow-xl);
-    animation: popIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.details-popup-card.block-haircut {
-    background-color: var(--color-haircut-bg);
-    border-left-color: var(--color-haircut);
-}
-
-.details-popup-card.block-color {
-    background-color: var(--color-color-bg);
-    border-left-color: var(--color-color);
-}
-
-.details-popup-card.block-perm {
-    background-color: var(--color-perm-bg);
-    border-left-color: var(--color-perm);
-}
-
-.details-popup-card.block-shampoo {
-    background-color: var(--color-shampoo-bg);
-    border-left-color: var(--color-shampoo);
-}
-
-.details-popup-card.block-styling {
-    background-color: var(--color-styling-bg);
-    border-left-color: var(--color-styling);
-}
-
-.details-popup-content {
-    display: grid;
-    gap: 12px;
-    margin-bottom: 24px;
-}
-
-.details-popup-line {
-    font-size: 19px;
-    font-weight: 600;
-    color: var(--text-primary);
-    line-height: 1.4;
-}
-
-.details-popup-title {
-    font-size: 28px;
-    font-weight: 800;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-}
-
-.details-popup-subline {
-    font-size: 18px;
-    color: var(--text-secondary);
-    font-weight: 500;
-}
-
-.details-popup-line--muted {
-    font-size: 18px;
-    color: var(--text-secondary);
-    font-weight: 500;
-}
-
-.details-popup-actions {
-    display: flex;
-    justify-content: stretch;
-    gap: 12px;
-}
-
-.popup-btn {
-    border: none;
-    border-radius: var(--radius-sm);
-    padding: 16px 24px;
-    font-size: 17px;
-    font-weight: 700;
-    cursor: pointer;
-    flex: 1;
-    transition: all 0.15s ease;
-}
-
-.popup-btn.edit-btn {
-    background: var(--danger);
-    color: #fff;
-}
-
-.popup-btn.edit-btn:hover {
-    background: #c82333;
-}
-
-.popup-btn.ok-btn {
-    background: var(--surface-alt);
-    color: var(--text-primary);
-}
-
-.popup-btn.ok-btn:hover {
-    background: var(--border);
-}
 
 /* ─── Animations ─── */
 @keyframes fadeIn {

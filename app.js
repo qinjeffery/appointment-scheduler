@@ -23,11 +23,7 @@ const nextDayBtn = document.getElementById('next-day-btn');
 
 
 const formTitle = document.getElementById('form-title');
-const detailsPopup = document.getElementById('details-popup');
-const detailsPopupCard = document.getElementById('details-popup-card');
-const detailsPopupContent = document.getElementById('details-popup-content');
-const detailsEditBtn = document.getElementById('details-edit-btn');
-const detailsOkBtn = document.getElementById('details-ok-btn');
+const deleteApptBtn = document.getElementById('delete-appt-btn');
 
 let currentSelectedDate = '';
 let appointments = [];
@@ -99,9 +95,7 @@ function importAppointmentsFromJson(json) {
         time: item.time || '',
         duration: item.duration || 15,
         services: Array.isArray(item.services) ? item.services : [],
-        peopleCount: item.peopleCount || '1',
-        phone: item.phone || '',
-        notes: item.notes || ''
+        peopleCount: item.peopleCount || '1'
     }));
 
     return sanitized.filter(appt => appt.date && appt.time && appt.clientName);
@@ -599,15 +593,94 @@ function centerAppointmentInDailyView(appointmentId) {
     });
 }
 
+function formatFormDateTime(dateString, timeString) {
+    if (!dateString || !timeString) return '';
+    const [year, month, day] = dateString.split('-').map(Number);
+    const dateObj = new Date(year, month - 1, day);
+    const weekday = dateObj.toLocaleDateString('en-US', { weekday: 'short' });
+    const monthStr = dateObj.toLocaleDateString('en-US', { month: 'short' });
+    const dayNum = dateObj.getDate();
+
+    const [hourString, minuteString] = timeString.split(':');
+    let hour = parseInt(hourString, 10);
+    const minute = parseInt(minuteString, 10);
+    const amPm = hour >= 12 ? 'PM' : 'AM';
+    hour = hour % 12 === 0 ? 12 : hour % 12;
+    const timeFormatted = minute === 0 ? `${hour} ${amPm}` : `${hour}:${String(minute).padStart(2, '0')} ${amPm}`;
+
+    return `${weekday}, ${monthStr} ${dayNum} at ${timeFormatted}`;
+}
+
 function openNewAppointmentForm(date, time) {
     appointmentForm.reset();
+    if (clientNameInput) {
+        clientNameInput.value = '';
+        clientNameInput.style.height = '';
+    }
 
+    document.getElementById('appt-id').value = '';
     document.getElementById('appt-date').value = date;
     document.getElementById('appt-time').value = time;
-    formTitle.innerText = '新 预 约';
+
+    const datetimeDisplay = document.getElementById('form-datetime-display');
+    if (datetimeDisplay) {
+        datetimeDisplay.textContent = formatFormDateTime(date, time);
+    }
+
+    formTitle.innerText = 'New Appointment';
+    if (deleteApptBtn) {
+        deleteApptBtn.style.display = 'none';
+    }
 
     window.scrollTo(0, 0);
     showFormWithPopIn();
+
+    requestAnimationFrame(() => {
+        autoResizeClientName();
+    });
+}
+
+function openEditAppointmentForm(id) {
+    const appt = getAppointmentById(id);
+    if (!appt) return;
+
+    appointmentForm.reset();
+
+    document.getElementById('appt-id').value = appt.id;
+    document.getElementById('appt-date').value = appt.date;
+    document.getElementById('appt-time').value = appt.time;
+
+    const datetimeDisplay = document.getElementById('form-datetime-display');
+    if (datetimeDisplay) {
+        datetimeDisplay.textContent = formatFormDateTime(appt.date, appt.time);
+    }
+
+    if (clientNameInput) {
+        clientNameInput.value = appt.clientName;
+    }
+
+    const serviceCheckboxes = document.querySelectorAll('input[name="service"]');
+    serviceCheckboxes.forEach(cb => {
+        cb.checked = Array.isArray(appt.services) && appt.services.includes(cb.value);
+    });
+
+    const peopleRadio = document.querySelector(`input[name="people"][value="${appt.peopleCount}"]`);
+    if (peopleRadio) {
+        peopleRadio.checked = true;
+    }
+
+    formTitle.innerText = 'Edit Appointment';
+    if (deleteApptBtn) {
+        deleteApptBtn.style.display = 'block';
+    }
+
+    window.scrollTo(0, 0);
+    showFormWithPopIn();
+
+    requestAnimationFrame(() => {
+        autoResizeClientName();
+        setTimeout(autoResizeClientName, 30);
+    });
 }
 
 
@@ -615,6 +688,35 @@ renderCalendar();
 
 
 const appointmentForm = document.getElementById('appointment-form');
+const clientNameInput = document.getElementById('client-name');
+
+function autoResizeClientName() {
+    if (!clientNameInput) return;
+    clientNameInput.style.height = 'auto';
+    if (clientNameInput.scrollHeight > 0) {
+        clientNameInput.style.height = `${clientNameInput.scrollHeight}px`;
+    }
+}
+
+if (clientNameInput) {
+    clientNameInput.addEventListener('input', autoResizeClientName);
+}
+
+if (deleteApptBtn) {
+    deleteApptBtn.addEventListener('click', () => {
+        const id = document.getElementById('appt-id').value;
+        if (!id) return;
+        appointments = appointments.filter(a => String(a.id) !== String(id));
+        saveAppointments();
+        appointmentForm.reset();
+        if (clientNameInput) {
+            clientNameInput.style.height = '';
+        }
+        renderDailyAppointments();
+        renderCalendar();
+        showDailyFromFormWithPopOut();
+    });
+}
 
 appointmentForm.addEventListener('submit', async function (event) {
 
@@ -630,25 +732,41 @@ appointmentForm.addEventListener('submit', async function (event) {
         return;
     }
 
+    const apptId = document.getElementById('appt-id').value;
+    const clientName = document.getElementById('client-name').value;
+    const date = document.getElementById('appt-date').value;
+    const time = document.getElementById('appt-time').value;
+    const peopleCount = document.querySelector('input[name="people"]:checked').value;
 
-    const appointmentData = {
-        id: Date.now(),
-        clientName: document.getElementById('client-name').value,
-        date: document.getElementById('appt-date').value,
-        time: document.getElementById('appt-time').value,
-        duration: 15,
-        services: selectedServices,
-        peopleCount: document.querySelector('input[name="people"]:checked').value,
-        phone: document.getElementById('phone').value,
-        notes: document.getElementById('notes').value
-    };
-
-
-    appointments.push(appointmentData);
-    currentSelectedDate = appointmentData.date;
+    if (apptId) {
+        const existingAppt = getAppointmentById(apptId);
+        if (existingAppt) {
+            existingAppt.clientName = clientName;
+            existingAppt.date = date;
+            existingAppt.time = time;
+            existingAppt.services = selectedServices;
+            existingAppt.peopleCount = peopleCount;
+            currentSelectedDate = existingAppt.date;
+        }
+    } else {
+        const appointmentData = {
+            id: Date.now(),
+            clientName: clientName,
+            date: date,
+            time: time,
+            duration: 15,
+            services: selectedServices,
+            peopleCount: peopleCount
+        };
+        appointments.push(appointmentData);
+        currentSelectedDate = appointmentData.date;
+    }
 
     saveAppointments();
     appointmentForm.reset();
+    if (clientNameInput) {
+        clientNameInput.style.height = '';
+    }
     renderDailyAppointments();
     renderCalendar();
     resetDailyScroll();
@@ -673,7 +791,7 @@ function renderDailyAppointments() {
         const displayHour = hour > 12 ? hour - 12 : hour;
         const displayMinute = minute === 0 ? '00' : String(minute).padStart(2, '0');
         const amPm = hour >= 12 ? 'PM' : 'AM';
-        const timeLabel = minute === 0 ? `${displayHour}${amPm}` : `${displayHour}:${displayMinute}`;
+        const timeLabel = minute === 0 ? `${displayHour} ${amPm}` : `${displayHour}:${displayMinute}`;
         const ariaTimeLabel = minute === 0 ? `${displayHour} ${amPm}` : `${displayHour}:${displayMinute} ${amPm}`;
 
         const labelClass = minute === 0 ? 'time-label top-hour-label' : 'time-label interval-label';
@@ -705,9 +823,9 @@ function renderDailyAppointments() {
         const pastClass = isPastAppointment(appt) ? ' visual-block-past' : '';
 
         timelineHTML += `
-            <button type="button" class="visual-block ${colorClass}${pastClass}" data-appointment-id="${escapeAttribute(String(appt.id))}" style="top: ${topPx}px; height: ${heightPx}px;" onclick="viewAppointmentDetails(this.dataset.appointmentId)">
-                <div class="visual-block-title"><strong>${appt.clientName}</strong></div>
-                <div class="visual-block-meta">${appt.services.join(', ')}</div>
+            <button type="button" class="visual-block ${colorClass}${pastClass}" data-appointment-id="${escapeAttribute(String(appt.id))}" style="top: ${topPx}px; height: ${heightPx}px;" onclick="openEditAppointmentForm(this.dataset.appointmentId)">
+                <div class="visual-block-title"><strong>${escapeHtml(appt.clientName)}</strong></div>
+                <div class="visual-block-meta">${escapeHtml(appt.services.join(', '))}</div>
             </button>
         `;
     });
@@ -744,75 +862,6 @@ function autoShrinkVisualBlockText() {
             });
         });
     }, 0);
-}
-
-function closeDetailsPopup() {
-    detailsPopup.classList.add('hidden');
-}
-
-detailsPopup.addEventListener('click', (event) => {
-    if (event.target === detailsPopup) {
-        closeDetailsPopup();
-    }
-});
-
-function viewAppointmentDetails(id) {
-    const appt = getAppointmentById(id);
-    if (!appt) return;
-
-    detailsPopupContent.innerHTML = '';
-
-    const [year, month, day] = appt.date.split('-');
-    const dateObject = new Date(Number(year), Number(month) - 1, Number(day));
-    const dateLabel = dateObject.toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric'
-    }).replace(/,/g, '');
-
-    const [hourString, minuteString] = appt.time.split(':');
-    let hour = parseInt(hourString, 10);
-    const minute = parseInt(minuteString, 10);
-    const period = hour >= 12 ? 'pm' : 'am';
-    hour = hour % 12 === 0 ? 12 : hour % 12;
-    const formattedTime = `${hour}${minute === 0 ? '' : `:${String(minute).padStart(2, '0')}`}${period}`;
-    const dateTimeLine = `${dateLabel} • ${formattedTime}`;
-    const peopleLine = `${appt.peopleCount} ${appt.peopleCount > 1 ? 'people' : 'person'}`;
-
-    detailsPopupContent.innerHTML += `
-        <div class="details-popup-line details-popup-title">${appt.clientName}</div>
-        <div class="details-popup-line details-popup-subline">${dateTimeLine}</div>
-        <div class="details-popup-line details-popup-line--muted">${appt.services.join(', ')}</div>
-        <div class="details-popup-line details-popup-line--muted">${peopleLine}</div>
-    `;
-
-    if (appt.phone) {
-        detailsPopupContent.innerHTML += `
-            <div class="details-popup-line details-popup-line--muted">${appt.phone}</div>
-        `;
-    }
-
-    if (appt.notes) {
-        detailsPopupContent.innerHTML += `
-            <div class="details-popup-line details-popup-line--muted">${appt.notes}</div>
-        `;
-    }
-
-    const colorClass = getAppointmentColorClass(appt);
-    detailsPopupCard.classList.remove('block-haircut', 'block-color', 'block-perm', 'block-shampoo', 'block-styling');
-    detailsPopupCard.classList.add(colorClass);
-
-
-    detailsEditBtn.innerText = 'Delete';
-    detailsEditBtn.onclick = () => {
-        appointments = appointments.filter(a => String(a.id) !== String(id));
-        saveAppointments();
-        closeDetailsPopup();
-        renderDailyAppointments();
-        renderCalendar();
-    };
-    detailsOkBtn.onclick = closeDetailsPopup;
-    detailsPopup.classList.remove('hidden');
 }
 
 

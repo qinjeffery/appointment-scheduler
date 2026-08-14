@@ -66,21 +66,15 @@
 
         <main>
             <form id="appointment-form">
+                <input type="hidden" id="appt-id">
+                <input type="hidden" id="appt-date" required>
+                <input type="hidden" id="appt-time" required>
+
+                <div id="form-datetime-display" class="form-datetime-display"></div>
+
                 <label for="client-name">Name</label>
-                <input type="text" id="client-name" required placeholder="">
+                <textarea id="client-name" required rows="1" placeholder=""></textarea>
 
-                <div class="datetime-row">
-                    <div class="datetime-field">
-                        <label for="appt-date">Date</label>
-                        <input type="date" id="appt-date" required>
-                    </div>
-                    <div class="datetime-field">
-                        <label for="appt-time">Time</label>
-                        <input type="time" id="appt-time" required>
-                    </div>
-                </div>
-
-                <label>Services</label>
                 <div class="service-group">
                     <input type="checkbox" id="srv-haircut" name="service" value="Haircut" checked>
                     <label for="srv-haircut">Haircut</label>
@@ -110,31 +104,14 @@
                     <label for="ppl-3">3</label>
 
                     <input type="radio" id="ppl-4" name="people" value="4">
-                    <label for="ppl-4">4</label>
-                </div>
-
-                <div class="optional-group">
-                    <label for="phone">Phone Number</label>
-                    <input type="tel" id="phone" placeholder="">
-
-                    <label for="notes">Notes</label>
-                    <textarea id="notes" rows="3" placeholder=""></textarea>
+                    <label for="ppl-4">4+</label>
                 </div>
 
                 <button type="submit" id="save-btn">Save Appointment</button>
+                <button type="button" id="delete-appt-btn" class="delete-appt-btn" style="display: none;">Delete</button>
 
             </form>
         </main>
-    </div>
-
-    <div id="details-popup" class="details-popup hidden">
-        <div id="details-popup-card" class="details-popup-card">
-            <div id="details-popup-content" class="details-popup-content"></div>
-            <div class="details-popup-actions">
-                <button id="details-edit-btn" class="popup-btn edit-btn">Delete</button>
-                <button id="details-ok-btn" class="popup-btn ok-btn">Okay</button>
-            </div>
-        </div>
     </div>
 
     <script src="app.js?v=20260618-4"></script>

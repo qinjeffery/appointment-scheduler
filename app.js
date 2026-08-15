@@ -466,8 +466,10 @@ function renderUpcomingAppointments() {
             upcomingHTML += `
                 <button type="button" class="upcoming-appointment-card ${colorClass}" data-appointment-id="${escapeAttribute(String(appt.id))}">
                     <div class="visual-block-time">${formatAppointmentTime(appt.time)}</div>
-                    <div class="visual-block-title"><strong>${escapeHtml(appt.clientName)}</strong></div>
-                    <div class="visual-block-meta">${escapeHtml(appt.services.join(', '))}</div>
+                    <div class="upcoming-card-content">
+                        <div class="visual-block-title"><strong>${escapeHtml(appt.clientName)}</strong></div>
+                        <div class="visual-block-meta">${escapeHtml(appt.services.join(', '))}</div>
+                    </div>
                 </button>
             `;
         });

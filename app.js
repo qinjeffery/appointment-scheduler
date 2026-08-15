@@ -10,6 +10,8 @@ const dailyNavigationFooter = document.getElementById('daily-navigation-footer')
 const dailyBackBtn = document.getElementById('daily-back-btn');
 const dailyListContainer = document.getElementById('daily-list-container');
 const dailyTitle = document.getElementById('daily-title');
+const dailyPrevHint = document.getElementById('daily-prev-hint');
+const dailyNextHint = document.getElementById('daily-next-hint');
 
 const importMenuBtn = document.getElementById('import-menu-btn');
 const exportMenuBtn = document.getElementById('export-menu-btn');
@@ -560,6 +562,27 @@ function updateDailyHeader(dateObj, dateString, animate = false) {
         dailyTitle.innerHTML = targetHTML;
     }
 
+    const prevDateObj = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() - 1);
+    const nextDateObj = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + 1);
+
+    const prevWeekday = prevDateObj.toLocaleDateString('en-US', { weekday: 'short' });
+    const prevMonth = prevDateObj.toLocaleDateString('en-US', { month: 'short' });
+    const prevDay = prevDateObj.getDate();
+
+    const nextWeekday = nextDateObj.toLocaleDateString('en-US', { weekday: 'short' });
+    const nextMonth = nextDateObj.toLocaleDateString('en-US', { month: 'short' });
+    const nextDay = nextDateObj.getDate();
+
+    if (dailyPrevHint) {
+        dailyPrevHint.innerHTML = `<span class="hint-chevron">‹</span> <span class="hint-weekday">${escapeHtml(prevWeekday)}</span> <span class="hint-date">${escapeHtml(prevMonth)} ${prevDay}</span>`;
+        dailyPrevHint.setAttribute('aria-label', `Previous day: ${prevWeekday}, ${prevMonth} ${prevDay}`);
+    }
+
+    if (dailyNextHint) {
+        dailyNextHint.innerHTML = `<span class="hint-weekday">${escapeHtml(nextWeekday)}</span> <span class="hint-date">${escapeHtml(nextMonth)} ${nextDay}</span> <span class="hint-chevron">›</span>`;
+        dailyNextHint.setAttribute('aria-label', `Next day: ${nextWeekday}, ${nextMonth} ${nextDay}`);
+    }
+
     if (animate) {
         dailyTitle.classList.remove('day-change-animate');
         void dailyTitle.offsetWidth;
@@ -993,3 +1016,9 @@ function changeDailyViewDay(direction) {
 
 prevDayBtn.addEventListener('click', () => changeDailyViewDay(-1));
 nextDayBtn.addEventListener('click', () => changeDailyViewDay(1));
+if (dailyPrevHint) {
+    dailyPrevHint.addEventListener('click', () => changeDailyViewDay(-1));
+}
+if (dailyNextHint) {
+    dailyNextHint.addEventListener('click', () => changeDailyViewDay(1));
+}

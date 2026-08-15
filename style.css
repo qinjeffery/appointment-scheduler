@@ -88,8 +88,11 @@ header {
 }
 
 #daily-view header {
-    justify-content: center;
-    padding: 18px 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    padding: 14px 16px;
+    gap: 8px;
 }
 
 h1 {
@@ -587,17 +590,83 @@ main {
 }
 
 #daily-title {
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 800;
     letter-spacing: -0.03em;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
+    text-align: center;
+    white-space: nowrap;
+    justify-self: center;
+}
+
+.daily-day-hint {
+    background: transparent;
+    border: none;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    white-space: nowrap;
+    user-select: none;
+    -webkit-user-select: none;
+    line-height: 1.2;
+    min-height: 36px;
+    box-sizing: border-box;
+}
+
+.daily-day-hint:hover {
+    color: var(--text-secondary);
+    background-color: var(--surface-alt);
+}
+
+.daily-day-hint:active {
+    transform: scale(0.96);
+}
+
+.daily-prev-hint {
+    justify-self: start;
+    text-align: left;
+}
+
+.daily-next-hint {
+    justify-self: end;
+    text-align: right;
+}
+
+.daily-day-hint .hint-chevron {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text-muted);
+}
+
+.daily-day-hint .hint-weekday {
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.daily-day-hint .hint-date {
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.daily-day-hint:hover .hint-chevron,
+.daily-day-hint:hover .hint-weekday,
+.daily-day-hint:hover .hint-date {
+    color: var(--text-secondary);
 }
 
 .daily-today-badge {
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 700;
     letter-spacing: normal;
     color: var(--accent);
@@ -1351,4 +1420,45 @@ textarea#client-name {
 
 .header-btn:hover {
     background-color: var(--accent-hover);
+}
+
+@media (max-width: 520px) {
+    #daily-view header {
+        padding: 12px 10px;
+        gap: 4px;
+    }
+
+    #daily-title {
+        font-size: 25px;
+        gap: 6px;
+    }
+
+    .daily-today-badge {
+        font-size: 20px;
+        padding: 2px 7px;
+    }
+
+    .daily-day-hint {
+        font-size: 15px;
+        padding: 4px 6px;
+    }
+
+    .daily-day-hint .hint-chevron {
+        font-size: 15px;
+    }
+}
+
+@media (max-width: 400px) {
+    #daily-title {
+        font-size: 16px;
+    }
+
+    .daily-day-hint .hint-weekday {
+        display: none;
+    }
+
+    .daily-day-hint {
+        font-size: 12px;
+        padding: 4px 4px;
+    }
 }

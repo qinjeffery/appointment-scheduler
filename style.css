@@ -438,7 +438,7 @@ main {
 .upcoming-today-empty {
     margin: 0 0 14px;
     color: var(--text-muted);
-    font-size: 40px;
+    font-size: 32px;
     font-weight: 800;
     line-height: 1.05;
     letter-spacing: 0;
@@ -446,7 +446,7 @@ main {
 
 .upcoming-day-heading {
     margin: 0 0 12px;
-    font-size: 48px;
+    font-size: 38px;
     font-weight: 800;
     color: black;
     letter-spacing: 0;
@@ -534,7 +534,7 @@ main {
     margin: 0;
     padding: 0 0 18px 0;
     color: var(--text-muted);
-    font-size: 40px;
+    font-size: 32px;
     font-weight: 600;
 }
 

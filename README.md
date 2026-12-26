@@ -2,6 +2,8 @@
 
 A simple appointment scheduler for hair stylists and barbers. I made it for my mom and other older adults who want an easy way to keep track of hair appointments. The interface uses large text, clear buttons, and a straightforward calendar to make everyday scheduling easier to read and use.
 
+**[Try the live Appointment Book](https://qinjeffery-appointment-scheduler.vercel.app/)**
+
 ## Features
 
 - Browse appointments by month or day.
